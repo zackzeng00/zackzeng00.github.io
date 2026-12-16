@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>A股是不是总在周初涨、周五跌？顺手把美股也拉出来回测了一遍 · Zack</title><meta name="description" content="A股与美股星期效应实证回测：用 2016–2026 十年日线数据检验上证指数、沪深300、创业板指与标普500、纳斯达克、道指是否真的周初涨、周五跌，拆解周五负偏态与近两年阶段性节奏差异。"><meta name="author" content="Zack"><meta name="robots" content="index, follow"><link rel="canonical" href="https://zackzeng.com/2026/12/14/a-share-us-weekday-effect/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="Zack · 真大虾折腾日记" href="/rss.xml"><link rel="sitemap" href="/sitemap-index.xml"><meta property="og:site_name" content="Zack · 真大虾折腾日记"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:title" content="A股是不是总在周初涨、周五跌？顺手把美股也拉出来回测了一遍 · Zack"><meta property="og:description" content="A股与美股星期效应实证回测：用 2016–2026 十年日线数据检验上证指数、沪深300、创业板指与标普500、纳斯达克、道指是否真的周初涨、周五跌，拆解周五负偏态与近两年阶段性节奏差异。"><meta property="og:url" content="https://zackzeng.com/2026/12/14/a-share-us-weekday-effect/"><meta property="og:image" content="https://zackzeng.com/images/posts/a-share-us-weekday-effect/cover.png"><meta property="article:published_time" content="2026-12-14"><meta property="article:modified_time" content="2026-12-14"><meta property="article:tag" content="A股"><meta property="article:tag" content="美股"><meta property="article:tag" content="星期效应"><meta property="article:tag" content="数据分析"><meta property="article:tag" content="复盘"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@zack_zeng"><meta name="twitter:title" content="A股是不是总在周初涨、周五跌？顺手把美股也拉出来回测了一遍 · Zack"><meta name="twitter:description" content="A股与美股星期效应实证回测：用 2016–2026 十年日线数据检验上证指数、沪深300、创业板指与标普500、纳斯达克、道指是否真的周初涨、周五跌，拆解周五负偏态与近两年阶段性节奏差异。"><meta name="twitter:image" content="https://zackzeng.com/images/posts/a-share-us-weekday-effect/cover.png"><script type="application/ld+json">[{"@context":"https://schema.org","@type":"BlogPosting","headline":"A股是不是总在周初涨、周五跌？顺手把美股也拉出来回测了一遍","description":"A股与美股星期效应实证回测：用 2016–2026 十年日线数据检验上证指数、沪深300、创业板指与标普500、纳斯达克、道指是否真的周初涨、周五跌，拆解周五负偏态与近两年阶段性节奏差异。","url":"https://zackzeng.com/2026/12/14/a-share-us-weekday-effect/","mainEntityOfPage":"https://zackzeng.com/2026/12/14/a-share-us-weekday-effect/","datePublished":"2026-12-14","dateModified":"2026-12-14","inLanguage":"zh-CN","image":["https://zackzeng.com/images/posts/a-share-us-weekday-effect/cover.png"],"keywords":"A股, 美股, 星期效应, 数据分析, 复盘","author":{"@type":"Person","name":"Zack","alternateName":"真大虾","url":"https://zackzeng.com/"},"publisher":{"@type":"Person","name":"Zack","url":"https://zackzeng.com/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://zackzeng.com/"},{"@type":"ListItem","position":2,"name":"文章","item":"https://zackzeng.com/posts/"},{"@type":"ListItem","position":3,"name":"A股是不是总在周初涨、周五跌？顺手把美股也拉出来回测了一遍","item":"https://zackzeng.com/2026/12/14/a-share-us-weekday-effect/"}]}]</script><script>
+      (function () {
+        var root = document.documentElement;
+        var timer;
+        var mode;
+
+        function readPreference() {
+          try { return localStorage.getItem('zack-theme'); } catch (e) { return null; }
+        }
+
+        function applyTheme() {
+          clearTimeout(timer);
+          if (mode === 'light' || mode === 'dark') {
+            root.dataset.theme = mode;
+          } else {
+            var now = new Date();
+            var hour = now.getHours();
+            root.dataset.theme = hour >= 6 && hour < 18 ? 'light' : 'dark';
+            var next = new Date(now);
+            if (hour >= 18) next.setDate(next.getDate() + 1);
+            next.setHours(root.dataset.theme === 'light' ? 18 : 6, 0, 0, 0);
+            timer = setTimeout(applyTheme, next - now);
+          }
+          var auto = document.getElementById('autoTheme');
+          if (auto) auto.setAttribute('aria-pressed', String(!mode));
+        }
+
+        function restore() {
+          var saved = readPreference();
+          mode = saved === 'dark' || saved === 'light' ? saved : null;
+          applyTheme();
+        }
+
+        // Resolve the scene before first paint, even when storage is unavailable.
+        restore();
+        window.addEventListener('storage', function (e) {
+          if (e.key === 'zack-theme' || e.key === null) restore();
+        });
+        window.addEventListener('pageshow', function (e) {
+          if (e.persisted) restore();
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && !mode) applyTheme();
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+          if (root.classList.contains('home')) setTimeout(function () { root.classList.add('intro-played'); }, 1500);
+          function select(v, el) {
+            mode = v;
+            try { v ? localStorage.setItem('zack-theme', v) : localStorage.removeItem('zack-theme'); } catch (e) {}
+            root.classList.add('intro-played');
+            if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { applyTheme(); return; }
+            var b = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+            var x = b ? b.left + b.width / 2 : innerWidth / 2, y = b ? b.top + b.height / 2 : 0;
+            var r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+            root.classList.add('vt-theme');
+            var t = document.startViewTransition(applyTheme), done = function () { root.classList.remove('vt-theme'); };
+            t.ready.then(function () {
+              root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
+                { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+            }).catch(function () {});
+            t.finished.then(done, done);
+          }
+          var tb = document.getElementById('themeBtn'), auto = document.getElementById('autoTheme');
+          if (tb) tb.addEventListener('click', function (e) { select(root.dataset.theme === 'dark' ? 'light' : 'dark', e.currentTarget); });
+          if (auto) { auto.addEventListener('click', function (e) { select(mode ? null : root.dataset.theme, e.currentTarget); }); applyTheme(); }
+        });
+      })();
+    </script><link rel="stylesheet" href="/_astro/_slug_.GOqBNcwj.css"></head> <body> <div class="sky-twinkle" aria-hidden="true"></div> <div class="grid-overlay" aria-hidden="true"> <div class="grid-overlay-inner"> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> </div> </div> <header class="site-header" id="siteHeader"> <div class="container header-inner"> <a class="home-logo" href="/" aria-label="Zack 真大虾，返回首页"> <span class="by-day">Zack. <i>since 2017</i></span> <span class="by-night">☾ Zack’s Room</span> </a> <div class="nav-right"> <nav class="nav-links" aria-label="主导航"> <a class="nav-link" href="/"> 首页 </a><a class="nav-link" href="/works/"> 作品 </a><a class="nav-link" href="/playables/"> 试玩 </a><a class="nav-link" href="/douyin/"> 抖音 </a><a class="nav-link active" href="/posts/"> 文章 </a><a class="nav-link" href="/notes/"> 小念头 </a><a class="nav-link" href="/about/"> 关于 </a> </nav> <div class="scene-controls" role="group" aria-label="全站昼夜模式"> <button id="themeBtn" type="button"> <span class="by-day">☾ 夜间阁楼</span> <span class="by-night">☀ 白天书桌</span> </button> <button id="autoTheme" type="button" aria-pressed="false" aria-label="自动切换，早六点到晚六点显示书桌" title="当地时间 06:00 至 18:00 显示书桌，其余时间显示阁楼">自动</button> </div> <button class="icon-btn" id="gridBtn" type="button" title="按 G 显示/隐藏瑞士网格" aria-label="切换网格"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"> <rect x="3" y="3" width="18" height="18" rx="2"></rect> <path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path> </svg> </button> <button class="icon-btn mobile-menu-btn" id="menuBtn" type="button" title="菜单" aria-label="菜单" aria-controls="mobileDrawer" aria-expanded="false"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <path d="M4 8h16M4 16h16"></path> </svg> </button> </div> </div> <div class="mobile-drawer" id="mobileDrawer"> <div class="mobile-drawer-list"> <a class="mobile-drawer-link" href="/"> <span>首页</span> <span class="mono">/</span> </a><a class="mobile-drawer-link" href="/works/"> <span>作品</span> <span class="mono">/works/</span> </a><a class="mobile-drawer-link" href="/playables/"> <span>试玩</span> <span class="mono">/playables/</span> </a><a class="mobile-drawer-link" href="/douyin/"> <span>抖音</span> <span class="mono">/douyin/</span> </a><a class="mobile-drawer-link active" href="/posts/"> <span>文章</span> <span class="mono">/posts/</span> </a><a class="mobile-drawer-link" href="/notes/"> <span>小念头</span> <span class="mono">/notes/</span> </a><a class="mobile-drawer-link" href="/about/"> <span>关于</span> <span class="mono">/about/</span> </a> </div> </div> </header> <main class="container">  <div class="read-progress" aria-hidden="true"></div> <article class="reader-wrap" id="top"> <a class="back-link" href="/posts/">← 返回文章列表</a> <h1 class="reader-title">A股是不是总在周初涨、周五跌？顺手把美股也拉出来回测了一遍</h1> <div class="reader-meta"> <span>发表于 <time datetime="2026-12-14">2026-12-14</time></span> <a class="src-chip" href="/tags/A%E8%82%A1/">#A股</a><a class="src-chip" href="/tags/%E7%BE%8E%E8%82%A1/">#美股</a><a class="src-chip" href="/tags/%E6%98%9F%E6%9C%9F%E6%95%88%E5%BA%94/">#星期效应</a><a class="src-chip" href="/tags/%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/">#数据分析</a><a class="src-chip" href="/tags/%E5%A4%8D%E7%9B%98/">#复盘</a> </div> <div class="prose"> <p>最近看盘，总有种说不上来的体感：A 股好像经常在周一到周三走得挺顺，一到周四就开始乏力，周五尤其容易回调。</p>
+<p>盘感这种东西很容易被最近几周的记忆带偏。与其凭印象下结论，不如直接把日线数据拉下来算一遍。我用腾讯财经的历史日线，按每日收盘价相对上一交易日收盘价的涨跌幅，回测了 A 股三大指数（上证指数、沪深 300、创业板指）和美股三大指数（标普 500、纳斯达克综合、道琼斯工业平均），统计区间先看 <strong>2025 年 1 月 2 日至 2026 年 12 月 11 日</strong>，再拉回 <strong>2016—2024 年</strong>做长周期对照。</p>
+<p>算完之后，有三个地方挺出乎意料。</p>
+<h2 id="一先看整体节奏周一周三偏强周五两个市场分叉了">一、先看整体节奏：周一、周三偏强，周五两个市场分叉了</h2>
+<p>如果只看近两年，体感确实不是错觉。A 股呈现出非常清晰的前半周偏强、后半周偏弱的节奏：上证指数周一上涨概率 <strong>66.3%</strong>、周三 <strong>65.6%</strong>，到了周四降到 <strong>49.0%</strong>，周五只剩 <strong>42.4%</strong>（也就是有 <strong>57.6%</strong> 的周五在下跌）。</p>
+<p>把美股放在同一张图里对比，更有意思的事情出现了。</p>
+<p><img src="/images/posts/a-share-us-weekday-effect/weekday-rhythm-overview.png" alt="2025至2026年A股上证指数与美股标普500、纳斯达克综合每日上涨概率及平均涨跌幅对比"></p>
+<p><em>2025-01-02 至 2026-12-11 各交易日上涨概率与平均日涨跌幅（上证 471 个交易日，美股 488 个交易日）。</em></p>
+<p>两边的共同点很明显：<strong>周一和周三都是最容易收涨的交易日，而且从周四开始，两大市场的日均收益全部转负。</strong></p>
+<p>真正的分叉出现在周五。A 股周五是胜率最低、跌得最干脆的一天；但美股三大指数在周五的上涨概率反而都在 51% 以上——标普 500 是 <strong>53.6%</strong>，纳斯达克综合是 <strong>54.6%</strong>。</p>
+<p>把六个指数的完整数据列出来，轮廓会更清楚（每格为 <strong>上涨概率 / 平均日涨跌幅</strong>，按各市场当地交易日统计，包含节假日所在周）：</p>
+<table>
+<thead>
+<tr>
+<th>指数</th>
+<th align="right">周一</th>
+<th align="right">周二</th>
+<th align="right">周三</th>
+<th align="right">周四</th>
+<th align="right">周五</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上证指数</td>
+<td align="right">66.3% / +0.137%</td>
+<td align="right">54.7% / +0.113%</td>
+<td align="right">65.6% / +0.195%</td>
+<td align="right">49.0% / -0.139%</td>
+<td align="right">42.4% / -0.203%</td>
+</tr>
+<tr>
+<td>沪深 300</td>
+<td align="right">62.0% / +0.089%</td>
+<td align="right">48.4% / +0.071%</td>
+<td align="right">59.4% / +0.211%</td>
+<td align="right">46.9% / -0.143%</td>
+<td align="right">43.5% / -0.189%</td>
+</tr>
+<tr>
+<td>创业板指</td>
+<td align="right">53.3% / +0.148%</td>
+<td align="right">49.5% / +0.041%</td>
+<td align="right">60.4% / +0.456%</td>
+<td align="right">43.8% / -0.249%</td>
+<td align="right">44.6% / -0.198%</td>
+</tr>
+<tr>
+<td>标普 500</td>
+<td align="right">62.4% / +0.245%</td>
+<td align="right">48.5% / +0.021%</td>
+<td align="right">56.4% / +0.213%</td>
+<td align="right">51.0% / -0.190%</td>
+<td align="right">53.6% / -0.072%</td>
+</tr>
+<tr>
+<td>纳斯达克</td>
+<td align="right">60.2% / +0.344%</td>
+<td align="right">47.5% / +0.010%</td>
+<td align="right">65.3% / +0.304%</td>
+<td align="right">46.9% / -0.291%</td>
+<td align="right">54.6% / -0.108%</td>
+</tr>
+<tr>
+<td>道琼斯</td>
+<td align="right">60.2% / +0.168%</td>
+<td align="right">51.5% / +0.057%</td>
+<td align="right">51.5% / +0.150%</td>
+<td align="right">49.0% / -0.158%</td>
+<td align="right">51.5% / -0.050%</td>
+</tr>
+</tbody>
+</table>
+<p>看创业板和纳斯达克这两条科技属性更重的指数，周三都是全周最具进攻性的节点（创业板周三日均 <strong>+0.456%</strong>，纳指周三胜率 <strong>65.3%</strong>），但紧接着的周四，两者同时成为全周平均跌幅最大的一天（创业板 <strong>-0.249%</strong>，纳指 <strong>-0.291%</strong>）。</p>
+<h2 id="二前三天涨了周五真的更容易跌吗">二、前三天涨了，周五真的更容易跌吗？</h2>
+<p>日常聊天里大家说的「周一到周三涨，周五跌」，其实隐含了一个条件概率：如果前半周已经涨了不少，周五是不是更容易迎来获利回吐？</p>
+<p>为了排除节假日打断交易周的影响，我单独筛选了 2025 年以来<strong>周一至周五全部开市的完整自然周</strong>（上证 83 周，美股 82 周），把「前三天累计上涨」和「前三天连续三天每天都涨」拆开来算，看周五相对周四收盘下跌的比例。</p>
+<p><img src="/images/posts/a-share-us-weekday-effect/friday-pullback-conditional.png" alt="2025至2026年完整交易周下前三天上涨后周五下跌的条件概率对比"></p>
+<p><em>仅统计周一至周五全部开市的完整自然周。前三天累计上涨指周三收盘高于周一前最近一个交易日的收盘价，周四涨跌不限。</em></p>
+<p>这张图把两个市场的差异照得很透：</p>
+<ul>
+<li><strong>上证指数走出了一道很陡的阶梯</strong>：所有完整周周五下跌比例是 <strong>59.0%</strong>（49/83）；如果前三天累计收涨，上升到 <strong>67.9%</strong>（38/56）；如果周一、周二、周三连涨三天，周五回调的比例冲到了 <strong>76.5%</strong>（13/17）。</li>
+<li><strong>美股完全没有这个规律</strong>：标普 500 三种条件下周五下跌概率几乎是一条水平线，分别是 <strong>46.3%</strong>、<strong>46.0%</strong>、<strong>46.2%</strong>；纳斯达克在前三天连涨的 13 周里，周五反而只有 4 次收跌（<strong>30.8%</strong>）。</li>
+</ul>
+<p>不过看上证那个 <strong>76.5%</strong> 时，得顺手泼一盆冷水：<strong>分母只有 17 周。</strong> 如果问「周一到周三连涨、接着周五下跌」这整套剧本在现实中到底多常见，它在 83 个完整周里其实只出现过 13 次，占比 <strong>15.7%</strong>。用来提醒自己「连涨三天后别在周四、周五盲目追高」很有价值，但如果真拿它当成每周必演的脚本，就会被小样本误导。</p>
+<h2 id="三美股周五的反直觉涨的次数更多平均收益为什么是负的">三、美股周五的反直觉：涨的次数更多，平均收益为什么是负的？</h2>
+<p>刚才看第一张表时，不知道你有没有注意到一个有点拧巴的数字：2025 年以来，标普 500 有 <strong>53.6%</strong> 的周五在涨，纳斯达克有 <strong>54.6%</strong> 的周五在涨，但两个指数周五的日均涨跌幅却都是负的（标普 <strong>-0.072%</strong>，纳指 <strong>-0.108%</strong>）。</p>
+<p>把上涨日和下跌日的幅度拆开看，答案立刻就出来了。</p>
+<p><img src="/images/posts/a-share-us-weekday-effect/us-friday-asymmetry.png" alt="2025至2026年标普500、纳斯达克综合与上证指数周五涨跌次数及平均涨跌幅拆解"></p>
+<p><em>美股周五的典型结构是“小涨居多、大跌拉低均值”；上证周五则是跌的次数多、且跌得更深。</em></p>
+<p>以标普 500 的 97 个周五为例：其中 <strong>52 次上涨</strong>，平均涨幅 <strong>+0.69%</strong>；另外 <strong>45 次下跌</strong>，平均跌幅却有 <strong>-0.96%</strong>。纳斯达克的落差更明显：<strong>53 次上涨</strong>平均 <strong>+0.92%</strong>，<strong>44 次下跌</strong>平均 <strong>-1.34%</strong>。</p>
+<p>说白了，美股周五呈现的是<strong>涨得多次、跌得更狠</strong>的负偏态。很多时候周五确实是温和收红的，可一旦赶上宏观数据超预期、周末地缘风险或者重要财报引发避险，跌起来往往是一根长阴线，把平时攒下的小阳线一次性吞掉。这也是做交易统计时最容易踩的坑：<strong>只看胜率，不看涨跌幅分布，很容易把负期望当成正机会。</strong></p>
+<h2 id="四拉长到十年看哪些是规律哪些只是近两年的阶段性节奏">四、拉长到十年看，哪些是规律，哪些只是近两年的阶段性节奏？</h2>
+<p>近两年的统计看着再顺眼，也只覆盖了不到 500 个交易日。把时间往前拉到 <strong>2016—2024 年</strong>（整整九年历史数据），画面一下子冷静了很多。</p>
+<p><img src="/images/posts/a-share-us-weekday-effect/regime-shift-10y.png" alt="2016至2024年与2025至2026年上证指数及纳斯达克综合每日上涨概率对比"></p>
+<p><em>灰色虚线为 2016–2024 年历史基准，彩色实线为 2025–2026 年近两年表现。</em></p>
+<p>对照完这两个时期，至少能分清三件事：</p>
+<ol>
+<li><strong>周一偏强有跨周期的统计底子。</strong> 无论是 2016—2024 年还是 2025 年以来，上证指数（55.4% → 66.3%）和纳斯达克（59.1% → 60.2%）的周一上涨概率都稳稳站在 55% 以上。</li>
+<li><strong>A 股的「周三强、周五弱」更像近两年的阶段性漂移。</strong> 2016—2024 年间，上证周三上涨概率其实只有 <strong>45.0%</strong>（全周最低），周五反而是 <strong>53.0%</strong>；到了近两年，周三暴涨了 20.6 个百分点，周五掉了 10.6 个百分点。</li>
+<li><strong>「前三连涨后周五跌」在历史上并不成立。</strong> 同一个条件放到 2016—2024 年的上证指数里，51 个前三天连涨的完整周中，周五下跌的只有 <strong>23 次（45.1%）</strong>，还不到一半。</li>
+</ol>
+<p>市场节奏会随着资金结构、交易习惯和宏观环境一起漂移。把近两年有效的一个阶段性特征当成永久不变的铁律，迟早会在风格切换时吃亏。</p>
+<h2 id="五这套统计能怎么用">五、这套统计能怎么用？</h2>
+<p>我自己的态度很简单：<strong>星期效应适合做仓位和情绪的辅助体温计，绝对不适合单独作为买卖信号。</strong></p>
+<p>如果把近两年的观察压成一张日常看盘的备忘表，大概是这样：</p>
+<table>
+<thead>
+<tr>
+<th>交易日</th>
+<th>A 股近期倾向</th>
+<th>美股近期倾向</th>
+<th>看盘时的实用提醒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>周一</td>
+<td>容易开门红</td>
+<td>容易开门红</td>
+<td>观察资金主线和本周强弱方向，跨周期胜率最高</td>
+</tr>
+<tr>
+<td>周二</td>
+<td>延续为主</td>
+<td>震荡分化</td>
+<td>看周一主线是否延续，不急着在分化日下重手</td>
+</tr>
+<tr>
+<td>周三</td>
+<td>进攻性强</td>
+<td>进攻性强</td>
+<td>连续走强后，开始留意短线获利盘的兑现节奏</td>
+</tr>
+<tr>
+<td>周四</td>
+<td>开始转弱</td>
+<td>均跌最重</td>
+<td>两大市场平均收益同时转负，克制追涨冲动</td>
+</tr>
+<tr>
+<td>周五</td>
+<td>容易回调</td>
+<td>涨多跌重</td>
+<td>A 股观察回调承接；美股留意事件驱动下的尾部大跌</td>
+</tr>
+</tbody>
+</table>
+<p>做完这轮对比，我反而觉得接下来更值得测的不是「星期几」，而是<strong>中美交易时差下的跨市场联动</strong>——比如美股周四晚上大跌，A 股周五低开收跌的概率到底有多高？美股周五反弹，会不会直接解释了一部分 A 股周一的「开门红」？这几个问题留着下次单独拉数据验证。</p>
+<hr>
+<p><em>口径与数据说明：本文所有日收益率均按当日收盘价相对上一交易日收盘价计算并取算术平均，原始日线来自腾讯财经历史行情（如<a href="https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh000001,day,2025-01-01,2026-12-11,600,qfq">上证指数</a>、<a href="https://web.ifzq.gtimg.cn/appstock/app/usfqkline/get?param=us.INX,day,2025-01-01,2026-12-11,600,qfq">标普 500</a>），美股数据亦可对照圣路易斯联储 FRED 的<a href="https://fred.stlouisfed.org/series/SP500">标普 500</a>、<a href="https://fred.stlouisfed.org/series/NASDAQCOM">纳斯达克综合</a>与<a href="https://fred.stlouisfed.org/series/DJIA">道琼斯工业平均</a>。以上仅为历史指数统计，不代表个股表现，也不构成任何投资建议。</em></p> </div> </article>  <section class="contact-strip"> <div class="contact-text"> <p>想看最新 AI 工具实测与折腾日常，欢迎来抖音或 X 找我聊。</p> <small>抖音号 3439168897（真大虾🦐折腾日记）· X @zack_zeng · 开源项目建议欢迎提 GitHub Issues</small> </div> <div class="contact-btns"> <a class="btn-solid" href="https://www.douyin.com/user/MS4wLjABAAAA7aHk7nRsK45HaAOh2SZ_IJ_8p5RAB-diw1Xpf6QHZT4?from_tab_name=main" target="_blank" rel="noopener">抖音主页 · 真大虾🦐折腾日记 ↗</a> <a class="btn-outline" href="https://x.com/zack_zeng" target="_blank" rel="noopener">X · @zack_zeng ↗</a> <a class="btn-outline" href="https://github.com/zackzeng00" target="_blank" rel="noopener">GitHub</a> </div> </section> <footer class="site-footer"> <div class="footer-cols"> <div> <div class="f-col-title">站内</div> <div class="f-links"> <a href="/works/">作品</a> <a href="/playables/">试玩合集</a> <a href="/douyin/">抖音</a> <a href="/posts/">文章</a> <a href="/notes/">小念头</a> <a href="/archives/">归档</a> <a href="/tags/">标签</a> <a href="/about/">关于</a> </div> </div> <div> <div class="f-col-title">关联平台</div> <div class="f-links"> <a href="https://www.douyin.com/user/MS4wLjABAAAA7aHk7nRsK45HaAOh2SZ_IJ_8p5RAB-diw1Xpf6QHZT4?from_tab_name=main" target="_blank" rel="noopener">抖音主页（3439168897）</a> <a href="https://x.com/zack_zeng" target="_blank" rel="noopener">X (@zack_zeng)</a> <a href="https://github.com/zackzeng00" target="_blank" rel="noopener">GitHub</a> <a href="https://zackzeng.com/genius-star-game/" target="_blank" rel="noopener">天才之星</a> <a href="https://wiki.zackzeng.com/" target="_blank" rel="noopener">旧 Wiki</a> </div> </div> <div> <div class="f-col-title">站点</div> <div class="footer-meta">
+Astro · GitHub Pages<br> <a href="/rss.xml">/rss.xml</a> · <a href="/sitemap-index.xml">/sitemap</a> · <a href="/llms.txt">/llms.txt</a><br>
+按 <span class="kbd">G</span> 显示网格 · 更新于 2026-12-07 </div> </div> </div> <div class="footer-bottom"> <span>© 2026 Zack · 真大虾</span> <a class="sec-more" href="#top" style="font-size:12px;">回到顶部 ↑</a> </div> </footer> </main> <script>
+      (function () {
+        var gridBtn = document.getElementById('gridBtn');
+        var menuBtn = document.getElementById('menuBtn');
+        var drawer = document.getElementById('mobileDrawer');
+
+        function toggleGrid() {
+          var on = document.body.classList.toggle('show-grid');
+          if (gridBtn) gridBtn.classList.toggle('on', on);
+        }
+        if (gridBtn) gridBtn.addEventListener('click', toggleGrid);
+        document.addEventListener('keydown', function (e) {
+          if (document.body.classList.contains('phone-modal-open')) return;
+          if ((e.key === 'g' || e.key === 'G') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            var t = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+            if (t !== 'input' && t !== 'textarea') toggleGrid();
+          }
+        });
+
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', function () {
+            menuBtn.setAttribute('aria-expanded', String(drawer.classList.toggle('open')));
+          });
+        }
+      })();
+    </script> </body> </html>

@@ -1,0 +1,67 @@
+# Zack · 真大虾折腾日记 (zackzeng.com)
+
+> 曾大侠？真大虾！ / 说点Ai大白话.不为跟风 / 说点Ai小干货.只为分享
+
+## Links
+- Home: https://zackzeng.com/
+- Works: https://zackzeng.com/works/
+- Playables Collection (7 H5 demos): https://zackzeng.com/playables/
+- Douyin (真大虾🦐折腾日记, ID 3439168897): https://www.douyin.com/user/MS4wLjABAAAA7aHk7nRsK45HaAOh2SZ_IJ_8p5RAB-diw1Xpf6QHZT4?from_tab_name=main
+- Douyin Video & Transcript Archive: https://zackzeng.com/douyin/
+- Posts: https://zackzeng.com/posts/
+- 小念头 (Notes): https://zackzeng.com/notes/
+- About: https://zackzeng.com/about/
+- X (Twitter): https://x.com/zack_zeng
+- GitHub: https://github.com/zackzeng00
+
+## Public Works
+- [Genius Star · 天才之星](https://zackzeng.com/genius-star-game/): 原生 HTML5 + SVG 网页拼图游戏与毫秒级 DLX 精确覆盖求解器，支持桌面与移动端触控体验。
+- [html-share](https://github.com/zackzeng00/html-share): 一行命令把 Markdown、单文件 HTML 或整文件夹发布为公开网页链接（Cloudflare R2），也支持交给 AI 助手自动安装。
+- [互动试玩合集](https://zackzeng.com/playables/): 收录古风庭院寻物、面馆经营、长管叠花、辅助击杀、武将自定义、闪电飞刀流与勇者爬塔，已去掉下载与外部跳转，点开即在手机框内试玩。
+
+## Playables Collection
+- [古风庭院 · 寻物挑战](https://zackzeng.com/demos/ancient-courtyard/) (寻物解谜, 640×1280): 30 秒倒计时内，在古风庭院画卷中找出 8 件隐藏物品，支持点选寻物与结束后重玩。
+- [面馆大厨 · 经营挑战](https://zackzeng.com/demos/canting/) (模拟经营, 720×1280): 先设定面条售价，再雇佣服务员与厨师迎战客流高峰，在限定时间内经营热闹小面馆。
+- [长管叠花](https://zackzeng.com/demos/stack-flowers/) (分类益智, 720×1280): 25 秒颜色分类挑战，把顶端同色鲜花移入同一花管完成整理，考验手速与排序节奏。
+- [辅助击杀](https://zackzeng.com/demos/support-kill/) (动作爽玩, 720×1280): 连点屏幕协助主角围攻首领，触发爆装升级并召唤伙伴协同作战，体验快节奏打宝。
+- [武将自定义](https://zackzeng.com/demos/warlord-customization/) (策略养成, 720×1640): 自由分配 30 点攻防智统属性召唤三国名将，双将合成觉醒神将并连点完成蓄力。
+- [闪电飞刀流](https://zackzeng.com/demos/light-fly-knife/) (肉鸽闯关, 720×1280): 策马迎战强敌，获取金币学习连弩与引雷技能，历经多日强化一路击败最终首领。
+- [勇者爬塔](https://zackzeng.com/demos/climbing-tower/) (数值爬塔, 720×1280): 在水墨城楼间走位击败低战力怪物与开启宝箱，不断提升战力直面顶层 Boss。
+
+## Posts
+- [额度撞墙那天，我决定把模型当电池用：为什么我把日常工作流搬进了 Cindy](https://zackzeng.com/2026/12/16/cindy-workbench/) (2026-12-16)
+- [A股是不是总在周初涨、周五跌？顺手把美股也拉出来回测了一遍](https://zackzeng.com/2026/12/14/a-share-us-weekday-effect/) (2026-12-14)
+- [我给自己做了手表入口 Zlife，却没打算替代滴答和得到](https://zackzeng.com/2026/12/07/zlife-apple-watch/) (2026-12-07)
+- [AI时代随想](https://zackzeng.com/2026/03/11/AI时代随想/) (2026-03-11)
+- [跟儿子玩“天才之星”老输？硬核PM爸爸用AI半天写了个“外挂”！](https://zackzeng.com/2026/01/03/跟儿子玩“天才之星”老输？硬核爸爸写了个AI外挂/) (2026-01-03)
+- [写在2025](https://zackzeng.com/2025/09/24/2025一年一度/) (2025-09-24)
+- [2024关键词](https://zackzeng.com/2024/09/19/2024关键词/) (2024-09-19)
+- [GPT的文章能力](https://zackzeng.com/2023/03/08/Ai/) (2023-03-08)
+- [ChatGPT体验一二](https://zackzeng.com/2023/03/08/ChatGPT体验一二/) (2023-03-08)
+- [无病呻吟](https://zackzeng.com/2022/07/18/无病呻吟一二/) (2022-07-18)
+- [Obsidian插件推荐](https://zackzeng.com/2022/06/13/Obsidian推荐-插件/) (2022-06-13)
+- [信息处理的流程（Part1）](https://zackzeng.com/2022/01/04/阅读处理流程(Part1)/) (2022-01-04)
+- [牛排知识](https://zackzeng.com/2021/07/26/牛排知识/) (2021-07-26)
+- [Drafts 推荐](https://zackzeng.com/2021/07/12/Drafts推荐/) (2021-07-12)
+- [Hexo如何fork主题](https://zackzeng.com/2021/07/12/Hexo自动更新主题/) (2021-07-12)
+- [进阶研究1](https://zackzeng.com/2021/01/07/进阶研究1/) (2021-01-07)
+- [github+hexo配置](https://zackzeng.com/2021/01/06/配置github+hexo/) (2021-01-06)
+- [微信场景值](https://zackzeng.com/2020/12/15/微信场景值/) (2020-12-15)
+- [Hello World](https://zackzeng.com/2017/12/31/hello-world/) (2017-12-31)
+
+## Douyin Public Videos (2026-12-07)
+- [别把工作流押在某一家模型上：模型只是电池](https://zackzeng.com/douyin/7715387721477216178/) (2026-12-04, 抖音原链: https://www.douyin.com/video/7715387721477216178)
+- [AI时代我也来教微信做产品](https://zackzeng.com/douyin/7641982610599628032/) (2026-05-20, 抖音原链: https://www.douyin.com/video/7641982610599628032)
+- [Ai 下一个风口在哪里](https://zackzeng.com/douyin/7640034690266582322/) (2026-05-15, 抖音原链: https://www.douyin.com/video/7640034690266582322)
+- [三个文档把AI写崩了，史强最强模型被写崩溃 上下文管理一些具象化的影响，分享…](https://zackzeng.com/douyin/7629995628839341318/) (2026-04-18, 抖音原链: https://www.douyin.com/video/7629995628839341318)
+- [Opus4.7 9.9-9.11。](https://zackzeng.com/douyin/7629631472400704101/) (2026-04-17, 抖音原链: https://www.douyin.com/video/7629631472400704101)
+- [你把4.6降智到这个水平！4.7是4.6的重新发布版本么？](https://zackzeng.com/douyin/7629375259174969777/) (2026-04-16, 抖音原链: https://www.douyin.com/video/7629375259174969777)
+- [所谓AI提效，为什么会越用越累](https://zackzeng.com/douyin/7625973611236429091/) (2026-04-07, 抖音原链: https://www.douyin.com/video/7625973611236429091)
+- [Codex 颠覆了我对 Claude Code 的认知](https://zackzeng.com/douyin/7623447103474126025/) (2026-03-31, 抖音原链: https://www.douyin.com/video/7623447103474126025)
+- [两千年前就有了大语言模型你知道么](https://zackzeng.com/douyin/7620386019896036608/) (2026-03-23, 抖音原链: https://www.douyin.com/video/7620386019896036608)
+- [程序员不知道自己干的是翻译，但翻译已经变天了 巴别塔，被语言不通所中断，那么…](https://zackzeng.com/douyin/7618169971461459235/) (2026-03-17, 抖音原链: https://www.douyin.com/video/7618169971461459235)
+- [Openclaw-龙虾养殖底层心法](https://zackzeng.com/douyin/7616711215275986226/) (2026-03-13, 抖音原链: https://www.douyin.com/video/7616711215275986226)
+- [AI不等于百度 用好Ai跑赢你的同事同行](https://zackzeng.com/douyin/7615956097467223342/) (2026-03-11, 抖音原链: https://www.douyin.com/video/7615956097467223342)
+- [一人公司不是目的是结果 一人公司是事情发展的结果，而不是你冲动创业的目的](https://zackzeng.com/douyin/7615571425038044454/) (2026-03-10, 抖音原链: https://www.douyin.com/video/7615571425038044454)
+- [AI 时代第一步，先学会花钱](https://zackzeng.com/douyin/7615168303955685486/) (2026-03-09, 抖音原链: https://www.douyin.com/video/7615168303955685486)
+- [OpenClaw 只是 AI 时代的 DOS，别慌！](https://zackzeng.com/douyin/7614437868820607817/) (2026-03-07, 抖音原链: https://www.douyin.com/video/7614437868820607817)

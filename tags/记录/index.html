@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>#记录 · 标签 · Zack</title><meta name="description" content="Zack（真大虾），产品老兵与 AI 工具实践者。公开小工具、抖音视频与文字稿、长文与小念头。"><meta name="author" content="Zack"><meta name="robots" content="index, follow"><link rel="canonical" href="https://zackzeng.com/tags/%E8%AE%B0%E5%BD%95/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="Zack · 真大虾折腾日记" href="/rss.xml"><link rel="sitemap" href="/sitemap-index.xml"><meta property="og:site_name" content="Zack · 真大虾折腾日记"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="website"><meta property="og:title" content="#记录 · 标签 · Zack"><meta property="og:description" content="Zack（真大虾），产品老兵与 AI 工具实践者。公开小工具、抖音视频与文字稿、长文与小念头。"><meta property="og:url" content="https://zackzeng.com/tags/%E8%AE%B0%E5%BD%95/"><meta property="og:image" content="https://zackzeng.com/images/home/desk.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@zack_zeng"><meta name="twitter:title" content="#记录 · 标签 · Zack"><meta name="twitter:description" content="Zack（真大虾），产品老兵与 AI 工具实践者。公开小工具、抖音视频与文字稿、长文与小念头。"><meta name="twitter:image" content="https://zackzeng.com/images/home/desk.webp"><script>
+      (function () {
+        var root = document.documentElement;
+        var timer;
+        var mode;
+
+        function readPreference() {
+          try { return localStorage.getItem('zack-theme'); } catch (e) { return null; }
+        }
+
+        function applyTheme() {
+          clearTimeout(timer);
+          if (mode === 'light' || mode === 'dark') {
+            root.dataset.theme = mode;
+          } else {
+            var now = new Date();
+            var hour = now.getHours();
+            root.dataset.theme = hour >= 6 && hour < 18 ? 'light' : 'dark';
+            var next = new Date(now);
+            if (hour >= 18) next.setDate(next.getDate() + 1);
+            next.setHours(root.dataset.theme === 'light' ? 18 : 6, 0, 0, 0);
+            timer = setTimeout(applyTheme, next - now);
+          }
+          var auto = document.getElementById('autoTheme');
+          if (auto) auto.setAttribute('aria-pressed', String(!mode));
+        }
+
+        function restore() {
+          var saved = readPreference();
+          mode = saved === 'dark' || saved === 'light' ? saved : null;
+          applyTheme();
+        }
+
+        // Resolve the scene before first paint, even when storage is unavailable.
+        restore();
+        window.addEventListener('storage', function (e) {
+          if (e.key === 'zack-theme' || e.key === null) restore();
+        });
+        window.addEventListener('pageshow', function (e) {
+          if (e.persisted) restore();
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && !mode) applyTheme();
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+          if (root.classList.contains('home')) setTimeout(function () { root.classList.add('intro-played'); }, 1500);
+          function select(v, el) {
+            mode = v;
+            try { v ? localStorage.setItem('zack-theme', v) : localStorage.removeItem('zack-theme'); } catch (e) {}
+            root.classList.add('intro-played');
+            if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { applyTheme(); return; }
+            var b = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+            var x = b ? b.left + b.width / 2 : innerWidth / 2, y = b ? b.top + b.height / 2 : 0;
+            var r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+            root.classList.add('vt-theme');
+            var t = document.startViewTransition(applyTheme), done = function () { root.classList.remove('vt-theme'); };
+            t.ready.then(function () {
+              root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
+                { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+            }).catch(function () {});
+            t.finished.then(done, done);
+          }
+          var tb = document.getElementById('themeBtn'), auto = document.getElementById('autoTheme');
+          if (tb) tb.addEventListener('click', function (e) { select(root.dataset.theme === 'dark' ? 'light' : 'dark', e.currentTarget); });
+          if (auto) { auto.addEventListener('click', function (e) { select(mode ? null : root.dataset.theme, e.currentTarget); }); applyTheme(); }
+        });
+      })();
+    </script><link rel="stylesheet" href="/_astro/_slug_.GOqBNcwj.css"></head> <body> <div class="sky-twinkle" aria-hidden="true"></div> <div class="grid-overlay" aria-hidden="true"> <div class="grid-overlay-inner"> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> </div> </div> <header class="site-header" id="siteHeader"> <div class="container header-inner"> <a class="home-logo" href="/" aria-label="Zack 真大虾，返回首页"> <span class="by-day">Zack. <i>since 2017</i></span> <span class="by-night">☾ Zack’s Room</span> </a> <div class="nav-right"> <nav class="nav-links" aria-label="主导航"> <a class="nav-link" href="/"> 首页 </a><a class="nav-link" href="/works/"> 作品 </a><a class="nav-link" href="/playables/"> 试玩 </a><a class="nav-link" href="/douyin/"> 抖音 </a><a class="nav-link active" href="/posts/"> 文章 </a><a class="nav-link" href="/notes/"> 小念头 </a><a class="nav-link" href="/about/"> 关于 </a> </nav> <div class="scene-controls" role="group" aria-label="全站昼夜模式"> <button id="themeBtn" type="button"> <span class="by-day">☾ 夜间阁楼</span> <span class="by-night">☀ 白天书桌</span> </button> <button id="autoTheme" type="button" aria-pressed="false" aria-label="自动切换，早六点到晚六点显示书桌" title="当地时间 06:00 至 18:00 显示书桌，其余时间显示阁楼">自动</button> </div> <button class="icon-btn" id="gridBtn" type="button" title="按 G 显示/隐藏瑞士网格" aria-label="切换网格"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"> <rect x="3" y="3" width="18" height="18" rx="2"></rect> <path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path> </svg> </button> <button class="icon-btn mobile-menu-btn" id="menuBtn" type="button" title="菜单" aria-label="菜单" aria-controls="mobileDrawer" aria-expanded="false"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <path d="M4 8h16M4 16h16"></path> </svg> </button> </div> </div> <div class="mobile-drawer" id="mobileDrawer"> <div class="mobile-drawer-list"> <a class="mobile-drawer-link" href="/"> <span>首页</span> <span class="mono">/</span> </a><a class="mobile-drawer-link" href="/works/"> <span>作品</span> <span class="mono">/works/</span> </a><a class="mobile-drawer-link" href="/playables/"> <span>试玩</span> <span class="mono">/playables/</span> </a><a class="mobile-drawer-link" href="/douyin/"> <span>抖音</span> <span class="mono">/douyin/</span> </a><a class="mobile-drawer-link active" href="/posts/"> <span>文章</span> <span class="mono">/posts/</span> </a><a class="mobile-drawer-link" href="/notes/"> <span>小念头</span> <span class="mono">/notes/</span> </a><a class="mobile-drawer-link" href="/about/"> <span>关于</span> <span class="mono">/about/</span> </a> </div> </div> </header> <main class="container">  <header class="page-head" id="top"> <div class="page-intro"> <div class="page-kicker"> <span class="by-day" aria-hidden="true">✳</span> <span class="by-night" aria-hidden="true">✦</span> Topics </div> <h1>#记录<small>（2）</small></h1>  <div class="browse-links"><a href="/tags/">← 全部标签</a></div>  </div>  <div class="page-art" aria-hidden="true"></div>  </header> <div class="post-list" style="padding-bottom: 36px;"> <a class="post-row" href="/2025/09/24/2025一年一度/"> <div class="post-num">01</div> <div> <h2 class="post-title">写在2025</h2> <div class="post-meta"><span>2025-09-24</span></div> </div> </a><a class="post-row" href="/2024/09/19/2024关键词/"> <div class="post-num">02</div> <div> <h2 class="post-title">2024关键词</h2> <div class="post-meta"><span>2024-09-19</span></div> </div> </a> </div>  <section class="contact-strip"> <div class="contact-text"> <p>想看最新 AI 工具实测与折腾日常，欢迎来抖音或 X 找我聊。</p> <small>抖音号 3439168897（真大虾🦐折腾日记）· X @zack_zeng · 开源项目建议欢迎提 GitHub Issues</small> </div> <div class="contact-btns"> <a class="btn-solid" href="https://www.douyin.com/user/MS4wLjABAAAA7aHk7nRsK45HaAOh2SZ_IJ_8p5RAB-diw1Xpf6QHZT4?from_tab_name=main" target="_blank" rel="noopener">抖音主页 · 真大虾🦐折腾日记 ↗</a> <a class="btn-outline" href="https://x.com/zack_zeng" target="_blank" rel="noopener">X · @zack_zeng ↗</a> <a class="btn-outline" href="https://github.com/zackzeng00" target="_blank" rel="noopener">GitHub</a> </div> </section> <footer class="site-footer"> <div class="footer-cols"> <div> <div class="f-col-title">站内</div> <div class="f-links"> <a href="/works/">作品</a> <a href="/playables/">试玩合集</a> <a href="/douyin/">抖音</a> <a href="/posts/">文章</a> <a href="/notes/">小念头</a> <a href="/archives/">归档</a> <a href="/tags/">标签</a> <a href="/about/">关于</a> </div> </div> <div> <div class="f-col-title">关联平台</div> <div class="f-links"> <a href="https://www.douyin.com/user/MS4wLjABAAAA7aHk7nRsK45HaAOh2SZ_IJ_8p5RAB-diw1Xpf6QHZT4?from_tab_name=main" target="_blank" rel="noopener">抖音主页（3439168897）</a> <a href="https://x.com/zack_zeng" target="_blank" rel="noopener">X (@zack_zeng)</a> <a href="https://github.com/zackzeng00" target="_blank" rel="noopener">GitHub</a> <a href="https://zackzeng.com/genius-star-game/" target="_blank" rel="noopener">天才之星</a> <a href="https://wiki.zackzeng.com/" target="_blank" rel="noopener">旧 Wiki</a> </div> </div> <div> <div class="f-col-title">站点</div> <div class="footer-meta">
+Astro · GitHub Pages<br> <a href="/rss.xml">/rss.xml</a> · <a href="/sitemap-index.xml">/sitemap</a> · <a href="/llms.txt">/llms.txt</a><br>
+按 <span class="kbd">G</span> 显示网格 · 更新于 2026-12-07 </div> </div> </div> <div class="footer-bottom"> <span>© 2026 Zack · 真大虾</span> <a class="sec-more" href="#top" style="font-size:12px;">回到顶部 ↑</a> </div> </footer> </main> <script>
+      (function () {
+        var gridBtn = document.getElementById('gridBtn');
+        var menuBtn = document.getElementById('menuBtn');
+        var drawer = document.getElementById('mobileDrawer');
+
+        function toggleGrid() {
+          var on = document.body.classList.toggle('show-grid');
+          if (gridBtn) gridBtn.classList.toggle('on', on);
+        }
+        if (gridBtn) gridBtn.addEventListener('click', toggleGrid);
+        document.addEventListener('keydown', function (e) {
+          if (document.body.classList.contains('phone-modal-open')) return;
+          if ((e.key === 'g' || e.key === 'G') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            var t = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+            if (t !== 'input' && t !== 'textarea') toggleGrid();
+          }
+        });
+
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', function () {
+            menuBtn.setAttribute('aria-expanded', String(drawer.classList.toggle('open')));
+          });
+        }
+      })();
+    </script> </body> </html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>额度撞墙那天，我决定把模型当电池用：为什么我把日常工作流搬进了 Cindy · Zack</title><meta name="description" content="不管你现在主力是 Codex 还是 Gemini，把记忆、工具和上下文留在工作台这一层，可能比纠结下一家换谁更重要。"><meta name="author" content="Zack"><meta name="robots" content="index, follow"><link rel="canonical" href="https://zackzeng.com/2026/12/16/cindy-workbench/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="Zack · 真大虾折腾日记" href="/rss.xml"><link rel="sitemap" href="/sitemap-index.xml"><meta property="og:site_name" content="Zack · 真大虾折腾日记"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:title" content="额度撞墙那天，我决定把模型当电池用：为什么我把日常工作流搬进了 Cindy · Zack"><meta property="og:description" content="不管你现在主力是 Codex 还是 Gemini，把记忆、工具和上下文留在工作台这一层，可能比纠结下一家换谁更重要。"><meta property="og:url" content="https://zackzeng.com/2026/12/16/cindy-workbench/"><meta property="og:image" content="https://zackzeng.com/images/posts/cindy-workbench/cindy-hero-banner.png"><meta property="article:published_time" content="2026-12-16"><meta property="article:modified_time" content="2026-12-16"><meta property="article:tag" content="AI"><meta property="article:tag" content="Cindy"><meta property="article:tag" content="AI实战"><meta property="article:tag" content="个人工具"><meta property="article:tag" content="反焦虑"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@zack_zeng"><meta name="twitter:title" content="额度撞墙那天，我决定把模型当电池用：为什么我把日常工作流搬进了 Cindy · Zack"><meta name="twitter:description" content="不管你现在主力是 Codex 还是 Gemini，把记忆、工具和上下文留在工作台这一层，可能比纠结下一家换谁更重要。"><meta name="twitter:image" content="https://zackzeng.com/images/posts/cindy-workbench/cindy-hero-banner.png"><script type="application/ld+json">[{"@context":"https://schema.org","@type":"BlogPosting","headline":"额度撞墙那天，我决定把模型当电池用：为什么我把日常工作流搬进了 Cindy","description":"不管你现在主力是 Codex 还是 Gemini，把记忆、工具和上下文留在工作台这一层，可能比纠结下一家换谁更重要。","url":"https://zackzeng.com/2026/12/16/cindy-workbench/","mainEntityOfPage":"https://zackzeng.com/2026/12/16/cindy-workbench/","datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"zh-CN","image":["https://zackzeng.com/images/posts/cindy-workbench/cindy-hero-banner.png"],"keywords":"AI, Cindy, AI实战, 个人工具, 反焦虑","author":{"@type":"Person","name":"Zack","alternateName":"真大虾","url":"https://zackzeng.com/"},"publisher":{"@type":"Person","name":"Zack","url":"https://zackzeng.com/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://zackzeng.com/"},{"@type":"ListItem","position":2,"name":"文章","item":"https://zackzeng.com/posts/"},{"@type":"ListItem","position":3,"name":"额度撞墙那天，我决定把模型当电池用：为什么我把日常工作流搬进了 Cindy","item":"https://zackzeng.com/2026/12/16/cindy-workbench/"}]}]</script><script>
+      (function () {
+        var root = document.documentElement;
+        var timer;
+        var mode;
+
+        function readPreference() {
+          try { return localStorage.getItem('zack-theme'); } catch (e) { return null; }
+        }
+
+        function applyTheme() {
+          clearTimeout(timer);
+          if (mode === 'light' || mode === 'dark') {
+            root.dataset.theme = mode;
+          } else {
+            var now = new Date();
+            var hour = now.getHours();
+            root.dataset.theme = hour >= 6 && hour < 18 ? 'light' : 'dark';
+            var next = new Date(now);
+            if (hour >= 18) next.setDate(next.getDate() + 1);
+            next.setHours(root.dataset.theme === 'light' ? 18 : 6, 0, 0, 0);
+            timer = setTimeout(applyTheme, next - now);
+          }
+          var auto = document.getElementById('autoTheme');
+          if (auto) auto.setAttribute('aria-pressed', String(!mode));
+        }
+
+        function restore() {
+          var saved = readPreference();
+          mode = saved === 'dark' || saved === 'light' ? saved : null;
+          applyTheme();
+        }
+
+        // Resolve the scene before first paint, even when storage is unavailable.
+        restore();
+        window.addEventListener('storage', function (e) {
+          if (e.key === 'zack-theme' || e.key === null) restore();
+        });
+        window.addEventListener('pageshow', function (e) {
+          if (e.persisted) restore();
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && !mode) applyTheme();
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+          if (root.classList.contains('home')) setTimeout(function () { root.classList.add('intro-played'); }, 1500);
+          function select(v, el) {
+            mode = v;
+            try { v ? localStorage.setItem('zack-theme', v) : localStorage.removeItem('zack-theme'); } catch (e) {}
+            root.classList.add('intro-played');
+            if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { applyTheme(); return; }
+            var b = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+            var x = b ? b.left + b.width / 2 : innerWidth / 2, y = b ? b.top + b.height / 2 : 0;
+            var r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+            root.classList.add('vt-theme');
+            var t = document.startViewTransition(applyTheme), done = function () { root.classList.remove('vt-theme'); };
+            t.ready.then(function () {
+              root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
+                { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+            }).catch(function () {});
+            t.finished.then(done, done);
+          }
+          var tb = document.getElementById('themeBtn'), auto = document.getElementById('autoTheme');
+          if (tb) tb.addEventListener('click', function (e) { select(root.dataset.theme === 'dark' ? 'light' : 'dark', e.currentTarget); });
+          if (auto) { auto.addEventListener('click', function (e) { select(mode ? null : root.dataset.theme, e.currentTarget); }); applyTheme(); }
+        });
+      })();
+    </script><link rel="stylesheet" href="/_astro/_slug_.GOqBNcwj.css"></head> <body> <div class="sky-twinkle" aria-hidden="true"></div> <div class="grid-overlay" aria-hidden="true"> <div class="grid-overlay-inner"> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> </div> </div> <header class="site-header" id="siteHeader"> <div class="container header-inner"> <a class="home-logo" href="/" aria-label="Zack 真大虾，返回首页"> <span class="by-day">Zack. <i>since 2017</i></span> <span class="by-night">☾ Zack’s Room</span> </a> <div class="nav-right"> <nav class="nav-links" aria-label="主导航"> <a class="nav-link" href="/"> 首页 </a><a class="nav-link" href="/works/"> 作品 </a><a class="nav-link" href="/playables/"> 试玩 </a><a class="nav-link" href="/douyin/"> 抖音 </a><a class="nav-link active" href="/posts/"> 文章 </a><a class="nav-link" href="/notes/"> 小念头 </a><a class="nav-link" href="/about/"> 关于 </a> </nav> <div class="scene-controls" role="group" aria-label="全站昼夜模式"> <button id="themeBtn" type="button"> <span class="by-day">☾ 夜间阁楼</span> <span class="by-night">☀ 白天书桌</span> </button> <button id="autoTheme" type="button" aria-pressed="false" aria-label="自动切换，早六点到晚六点显示书桌" title="当地时间 06:00 至 18:00 显示书桌，其余时间显示阁楼">自动</button> </div> <button class="icon-btn" id="gridBtn" type="button" title="按 G 显示/隐藏瑞士网格" aria-label="切换网格"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"> <rect x="3" y="3" width="18" height="18" rx="2"></rect> <path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path> </svg> </button> <button class="icon-btn mobile-menu-btn" id="menuBtn" type="button" title="菜单" aria-label="菜单" aria-controls="mobileDrawer" aria-expanded="false"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <path d="M4 8h16M4 16h16"></path> </svg> </button> </div> </div> <div class="mobile-drawer" id="mobileDrawer"> <div class="mobile-drawer-list"> <a class="mobile-drawer-link" href="/"> <span>首页</span> <span class="mono">/</span> </a><a class="mobile-drawer-link" href="/works/"> <span>作品</span> <span class="mono">/works/</span> </a><a class="mobile-drawer-link" href="/playables/"> <span>试玩</span> <span class="mono">/playables/</span> </a><a class="mobile-drawer-link" href="/douyin/"> <span>抖音</span> <span class="mono">/douyin/</span> </a><a class="mobile-drawer-link active" href="/posts/"> <span>文章</span> <span class="mono">/posts/</span> </a><a class="mobile-drawer-link" href="/notes/"> <span>小念头</span> <span class="mono">/notes/</span> </a><a class="mobile-drawer-link" href="/about/"> <span>关于</span> <span class="mono">/about/</span> </a> </div> </div> </header> <main class="container">  <div class="read-progress" aria-hidden="true"></div> <article class="reader-wrap" id="top"> <a class="back-link" href="/posts/">← 返回文章列表</a> <h1 class="reader-title">额度撞墙那天，我决定把模型当电池用：为什么我把日常工作流搬进了 Cindy</h1> <div class="reader-meta"> <span>发表于 <time datetime="2026-12-16">2026-12-16</time></span> <a class="src-chip" href="/tags/AI/">#AI</a><a class="src-chip" href="/tags/Cindy/">#Cindy</a><a class="src-chip" href="/tags/AI%E5%AE%9E%E6%88%98/">#AI实战</a><a class="src-chip" href="/tags/%E4%B8%AA%E4%BA%BA%E5%B7%A5%E5%85%B7/">#个人工具</a><a class="src-chip" href="/tags/%E5%8F%8D%E7%84%A6%E8%99%91/">#反焦虑</a> </div> <div class="prose"> <p>晚上十点多，手头一篇改了三遍的长文刚好理顺，正准备把最后两节收个尾。我敲下回车，窗口里没吐出正文，反倒跳出一行冷冰冰的提示：当前周期的额度用完了，几个小时后再来。</p>
+<p>拿 AI 干真活的人，多半都撞过这堵墙。</p>
+<p>那一刻摆在面前的，通常只有三条都不太舒服的路：要么关掉窗口干等，等明天重新找手感；要么点开另一家的网页端，把前面聊了半小时的背景、禁忌和语气要求复制粘贴过去，从头再喂一遍；要么咬咬牙，把每月 20 美元左右的入门订阅，直接五倍拉到 100 美元甚至更高。</p>
+<p>我也在这三条路里拧巴过很久。折腾了一阵才想明白，真正让人泄气的，不是哪家模型不够聪明，而是我把项目背景、做事规矩、常用工具和记忆，全都押在了某一家厂商的对话框里。只要它的额度见底、风控抽风，或者下个月别家跑到了前面，整套干活的现场就跟着卡死。</p>
+<p>后来我换了一种干法：<strong>不再把工作流绑死在任何一家模型上，而是把日常搬进了 Cindy。</strong></p>
+<p>这篇不是广告，也不打算列参数表。不管你现在主力在用 <strong>Codex</strong>，还是正在重度用 <strong>Gemini</strong>，甚至手里只订了其中一家，都值得花几分钟看看这套把“工作台”和“模型”拆开的思路。</p>
+<h2 id="一这年头押单一厂商真的太被动了">一、这年头押单一厂商，真的太被动了</h2>
+<p>这半年用下来，最直观的感受是：大模型轮流领先的节奏早就按月、甚至隔两三周就换一次榜首。你这个月刚费老大劲把习惯和手头的活顺进 Codex，没多久 Gemini 新版本一出来，整理长资料、写长文的手感又明显跑到了前面；想一直守着另一家吧，能力确实强，但动不动限流、风控，用着实在烧心。</p>
+<p>如果只是聊两句天，换个网页标签页没什么成本。可一旦拿 AI 推进连续的工作，每次换家都像大搬家——你习惯什么语气、哪些套话绝不能写、上一轮刚敲定了什么，全得重新交代。</p>
+<p>更现实的是账单。我自己这阵子的体感是，主流几家的入门档都卡在 20 美元左右，真拿来干活几天就撞天花板；想往上多买一点额度，直接就跳到 100 美元甚至 200 美元档，个人用着真挺肉疼。</p>
+<p>先把话说实在：<strong>Cindy 客户端本身免费，但它不会凭空变出免费额度，各家订阅依然是各自计费、各自算限额的</strong>（如果用 Cindy 自带托管模型则另按积分算）。对我来说，它的实际价值很简单：单家 20 美元撞墙、100 美元又舍不得升级的时候，手里只要接了不止一个模型或订阅，可以直接切过去把眼前的活接着干完，不用干坐着等冷却。</p>
+<p>跳出“只能选一家”之后，你还会自然走向<strong>多 Agent 分工</strong>——让擅长查证的去查证，让擅长写稿排版的去成稿，不用再等一个全能神模型包打天下。</p>
+<h2 id="二cindy-到底是什么把模型当成随时可换的电池">二、Cindy 到底是什么？把模型当成随时可换的电池</h2>
+<p>用大白话讲，<strong>Cindy</strong> 是一个开源客户端、面向电脑和手机的 AI Agent 工作台。你可以把自己已经付过费的各家订阅、自有 API、本地模型都接进来，让它在同一个工作台里直接操作你电脑上的真实文件和应用。</p>
+<p><img src="/images/posts/cindy-workbench/cindy-hero-banner.png" alt="Cindy 官方项目公开横幅：想到，就能做到"></p>
+<p><em>Cindy 官方项目公开横幅，来源：<a href="https://github.com/makecindy/cindy">makecindy/cindy</a>。</em></p>
+<p>以前用单家网页或客户端，记忆、工作流规矩和工具权限全都焊死在厂商的对话框里。在 Cindy 这里刚好反过来——它把<strong>工作台层</strong>和<strong>底层模型</strong>拆开了：</p>
+<p><img src="/images/posts/cindy-workbench/workbench-battery-layers.png" alt="工作台与模型电池分层示意图：上层沉淀记忆、Skill、上下文和工具，下层可插拔 Codex、Claude Code、Pi 或本地与托管模型"></p>
+<blockquote>
+<p><strong>不要把记忆、上下文和工具留在模型厂商那儿，而是留在工作台这一层。</strong> 底下的引擎和模型只当成随时可插拔的电池——哪家这个月顺手，就插哪家；这块电量见底了，换另一块接着拧螺丝。</p>
+</blockquote>
+<p>Cindy 把底层分成 <strong>Harness</strong>（负责调工具、跑流程的执行引擎，内置了 Claude Code、Codex、Pi，也能用插件接更多）和 <strong>模型</strong>（负责思考生成）。同一个任务里，你可以切到另一组已配置且有额度的模型或引擎接着往下做。</p>
+<p>不过也得说句实话：<strong>换模型不是零摩擦的“无损魔法”。</strong> 上下文是通过任务历史交接过去的，不同模型的理解脾气和工具习惯本来就不一样，原引擎里的隐藏状态也不会凭空复制过去。我的土办法很简单：长任务中途切模型前，花十秒留一段三四行的短交接——写明做到哪了、文件在哪、接下来只改什么。把边界说透，接力反而最稳。</p>
+<h2 id="三多电脑与手机怎么接力以及两个让我留下来的细节">三、多电脑与手机怎么接力，以及两个让我留下来的细节</h2>
+<p>我现在平时不止用一台机器：桌前的主力电脑跑重活、整理大块资料；带出门的笔记本应付移动办公；路上冒出新想法、或者想瞄一眼长任务跑完没有，摸出来的永远是手机。</p>
+<p>以前跨设备最烦的是现场割裂——手机上聊完的思路，回到电脑前还得翻记录、复制粘贴，更碰不到电脑里的本地文件。在 Cindy 里，只要<strong>电脑和手机装同一版本（中国版或国际版）、登录同一账号，执行任务的电脑保持在线并开启同账号设备控制</strong>，在手机上就能选中那台电脑，接着看同一个任务、补一条指令，或者直接看任务生成的文件。普通文件依然留在执行电脑本地，不是全盘同步上云；真想把整个任务搬到另一台电脑上继续，两端在线开启远控就能单独做一次迁移。</p>
+<p>除了“能换模型”，真正让我把日常搬进 Cindy 留下来的，还有两件挺实在的事：</p>
+<ul>
+<li><strong>第一，记忆、Skill 和“长期伙伴”把个人习惯真正攒了下来。</strong> 账号级和项目级记忆随时可查可改；把反复要交代的写作或核验规矩做成 Skill，就能跨任务复用。遇到固定职责的活，还能养一个带独立记忆、Skill 和例行工作的长期伙伴——如果介意数据上云，支持的桌面伙伴也可以直接关掉云同步留在本地。</li>
+<li><strong>第二，既能单任务换模型，也能做多 Agent 协同，而且阅读体验舒服。</strong> 复杂任务可以直接用它的 Lead / Worker 协同入口，让 Lead 拆解规划、分派给不同模型的 Worker 并行跑完再汇总审阅；整理出来的简报和图表，在桌面端和手机端都能直接以富回答形式看清楚，不用盯着一坨纯文本费劲翻。</li>
+</ul>
+<p><img src="/images/posts/cindy-workbench/rich-answers-desktop-mobile.png" alt="Cindy 桌面端与手机端的富回答与图表展示（官方演示数据）"></p>
+<p><em>Cindy 桌面端与手机端的富回答与图表展示（官方演示数据，来源：<a href="https://github.com/makecindy/cindy">makecindy/cindy</a>）。</em></p>
+<h2 id="四偏开发的-stably-orcat3-code和更贴合我日常的-cindy">四、偏开发的 Stably Orca、T3 Code，和更贴合我日常的 Cindy</h2>
+<p>聊到多模型、多 Agent 工作台，最近常被放在一起比的还有 <strong><a href="https://orca.dev/">Stably Orca</a></strong> 和 <strong><a href="https://t3.codes/">T3 Code</a></strong>。</p>
+<p>顺手消个歧义：Cindy 内部也有一个协同组件叫 Orca，但它和 Stably 做的那款 Orca 不是同一个东西。这里不拉踩、也不猜别人底层怎么实现，只看三者公开的产品定位和各自顺手的日常场景：</p>
+<p><img src="/images/posts/cindy-workbench/tool-comparison.png" alt="Stably Orca、T3 Code 与 Cindy 公开产品定位与适用场景对比"></p>
+<p>所以这根本不是“谁吊打谁”的排行题，而是<strong>你每天在电脑前到底在干什么活</strong>。如果你九成时间都在改仓库、看 Diff、盯 CI，Stably Orca 或 T3 Code 非常趁手；但像我这样，每天一半在折腾工具和页面，另一半在写稿、查资料、整理文档、多设备推进杂事，Cindy 这种“个人综合工作台”用起来明显更顺手。</p>
+<h2 id="五不用讲空道理你现在读的这篇文章就是这么分工写出来的">五、不用讲空道理：你现在读的这篇文章，就是这么分工写出来的</h2>
+<p>与其讲抽象概念，不如直接拆一遍你眼前的这篇长文。没有任何玄乎的黑科技，就是四步清晰的人机分工，你完全可以照着搬进自己的工作流：</p>
+<p><img src="/images/posts/cindy-workbench/four-step-workflow.png" alt="本文四步人机分工流程图：定观点与边界、查证核验落盘、执笔排版、本人通读审阅"></p>
+<p>这次我其实没折腾复杂的多人编排，就是拆成两个独立任务：前一个核验任务把一手资料和官方配图落盘，再发消息通知后一个写作任务接手成稿排版。职责切干净，反而最省心、最不容易互相污染。至于具体用哪家模型，看你手里接了什么订阅、当前界面可选什么就行。</p>
+<h2 id="六如果你现在只订了一家今晚就能试的三步法">六、如果你现在只订了一家，今晚就能试的三步法</h2>
+<p>肯定有朋友会问：“手里就只有一个 20 美元的订阅，暂时不想再多花钱，现在装 Cindy 还有意义吗？”</p>
+<p>有，而且这恰恰是最轻快的入场时机。第一次体验甚至可以先跳过 Cindy 登录，直接在本机接上你已经在用的那一家订阅试一圈，今晚花 15 分钟照着这三步走就行：</p>
+<p><img src="/images/posts/cindy-workbench/quick-start-15min.png" alt="只订一家也能 15 分钟跑通的三步上手卡：接现有订阅、建练习文件夹动真文件、把规矩存进记忆或 Skill"></p>
+<p>这三步不用多掏一分钱订阅费，却把你的工作规矩从单一厂商的聊天框里解放了出来。哪怕未来半年你依然只留这一家订阅，习惯和上下文也已经安稳攒在自己这边；等哪天想多试一家、或者主力撞了额度墙，换块电池就能接着跑。</p>
+<p><img src="/images/posts/cindy-workbench/cindy-download-card.png" alt="Cindy 官方下载入口卡：中国版 cindy.cn/download、国际版 cindy.app/download 与开源仓库 github.com/makecindy/cindy"></p>
+<p><em>官方入口：<a href="https://cindy.cn/download">中国版下载</a> · <a href="https://cindy.app/download">国际版下载</a> · <a href="https://github.com/makecindy/cindy">GitHub 开源仓库</a>（支持 macOS、Windows、Linux、Android 与 iPhone / iPad；需要电脑配对手机时，两端请安装同一版本并登录同一账号）。</em></p>
+<h3 id="哪些人最值得试试">哪些人最值得试试？</h3>
+<ul>
+<li>已经拿 AI 干真活（写稿、调研、整理文档、写代码），而不只是偶尔聊两句的人；</li>
+<li>主力在用 Codex 或 Gemini，经常在 20 美元撞墙和 100 美元账单之间犹豫的人；</li>
+<li>平时会在两台电脑、或电脑加手机之间来回切，讨厌换设备就断档的人。</li>
+</ul>
+<h3 id="哪些情况暂时不必急着折腾">哪些情况暂时不必急着折腾？</h3>
+<ul>
+<li>每周只是偶尔上网页问几个简单问题的轻度用户，官方网页版足够轻便；</li>
+<li>日常几乎只写纯代码、已经把终端工作台磨合得极顺手的开发者，可以先对照看看 Stably Orca 或 T3 Code。</li>
+</ul>
+<h2 id="结语学得慢一点反而没那么焦虑了">结语：学得慢一点，反而没那么焦虑了</h2>
+<p>这半年我越来越有一个体会：AI 圈几乎每周都有新模型、新榜单刷屏，真追着每一个热点跑，精力迟早被耗干。</p>
+<p>反倒是停下来，挑一个愿意把记忆、Skill 和上下文留在自己这层的工作台，把底下的模型当成随时可换的电池，人一下子就松弛了。学得慢一点没关系，不用每隔两个月就大搬家——把一个靠谱的底座吃透，以后不管哪家再跑出更顺手的模型，接进来替你干活就行了。</p>
+<p>我现在这么用下来，是真没以前那么焦虑了。</p>
+<hr>
+<p>你现在是怎么安排手里 AI 订阅的？是咬牙开了 100 美元死磕一家，还是也开始折腾多模型切换着跑了？欢迎聊聊你的真实用法。</p> </div> </article>  <section class="contact-strip"> <div class="contact-text"> <p>想看最新 AI 工具实测与折腾日常，欢迎来抖音或 X 找我聊。</p> <small>抖音号 3439168897（真大虾🦐折腾日记）· X @zack_zeng · 开源项目建议欢迎提 GitHub Issues</small> </div> <div class="contact-btns"> <a class="btn-solid" href="https://www.douyin.com/user/MS4wLjABAAAA7aHk7nRsK45HaAOh2SZ_IJ_8p5RAB-diw1Xpf6QHZT4?from_tab_name=main" target="_blank" rel="noopener">抖音主页 · 真大虾🦐折腾日记 ↗</a> <a class="btn-outline" href="https://x.com/zack_zeng" target="_blank" rel="noopener">X · @zack_zeng ↗</a> <a class="btn-outline" href="https://github.com/zackzeng00" target="_blank" rel="noopener">GitHub</a> </div> </section> <footer class="site-footer"> <div class="footer-cols"> <div> <div class="f-col-title">站内</div> <div class="f-links"> <a href="/works/">作品</a> <a href="/playables/">试玩合集</a> <a href="/douyin/">抖音</a> <a href="/posts/">文章</a> <a href="/notes/">小念头</a> <a href="/archives/">归档</a> <a href="/tags/">标签</a> <a href="/about/">关于</a> </div> </div> <div> <div class="f-col-title">关联平台</div> <div class="f-links"> <a href="https://www.douyin.com/user/MS4wLjABAAAA7aHk7nRsK45HaAOh2SZ_IJ_8p5RAB-diw1Xpf6QHZT4?from_tab_name=main" target="_blank" rel="noopener">抖音主页（3439168897）</a> <a href="https://x.com/zack_zeng" target="_blank" rel="noopener">X (@zack_zeng)</a> <a href="https://github.com/zackzeng00" target="_blank" rel="noopener">GitHub</a> <a href="https://zackzeng.com/genius-star-game/" target="_blank" rel="noopener">天才之星</a> <a href="https://wiki.zackzeng.com/" target="_blank" rel="noopener">旧 Wiki</a> </div> </div> <div> <div class="f-col-title">站点</div> <div class="footer-meta">
+Astro · GitHub Pages<br> <a href="/rss.xml">/rss.xml</a> · <a href="/sitemap-index.xml">/sitemap</a> · <a href="/llms.txt">/llms.txt</a><br>
+按 <span class="kbd">G</span> 显示网格 · 更新于 2026-12-07 </div> </div> </div> <div class="footer-bottom"> <span>© 2026 Zack · 真大虾</span> <a class="sec-more" href="#top" style="font-size:12px;">回到顶部 ↑</a> </div> </footer> </main> <script>
+      (function () {
+        var gridBtn = document.getElementById('gridBtn');
+        var menuBtn = document.getElementById('menuBtn');
+        var drawer = document.getElementById('mobileDrawer');
+
+        function toggleGrid() {
+          var on = document.body.classList.toggle('show-grid');
+          if (gridBtn) gridBtn.classList.toggle('on', on);
+        }
+        if (gridBtn) gridBtn.addEventListener('click', toggleGrid);
+        document.addEventListener('keydown', function (e) {
+          if (document.body.classList.contains('phone-modal-open')) return;
+          if ((e.key === 'g' || e.key === 'G') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            var t = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+            if (t !== 'input' && t !== 'textarea') toggleGrid();
+          }
+        });
+
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', function () {
+            menuBtn.setAttribute('aria-expanded', String(drawer.classList.toggle('open')));
+          });
+        }
+      })();
+    </script> </body> </html>

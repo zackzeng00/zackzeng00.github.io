@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>OpenClaw 只是 AI 时代的 DOS，别慌！ · 抖音文字稿 · Zack</title><meta name="description" content="#openclaw #ai #电子虾  Openclaw只是Ai时代的dos.别慌！"><meta name="author" content="Zack"><meta name="robots" content="index, follow"><link rel="canonical" href="https://zackzeng.com/douyin/7614437868820607817/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="Zack · 真大虾折腾日记" href="/rss.xml"><link rel="sitemap" href="/sitemap-index.xml"><meta property="og:site_name" content="Zack · 真大虾折腾日记"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="website"><meta property="og:title" content="OpenClaw 只是 AI 时代的 DOS，别慌！ · 抖音文字稿 · Zack"><meta property="og:description" content="#openclaw #ai #电子虾  Openclaw只是Ai时代的dos.别慌！"><meta property="og:url" content="https://zackzeng.com/douyin/7614437868820607817/"><meta property="og:image" content="https://zackzeng.com/images/home/desk.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@zack_zeng"><meta name="twitter:title" content="OpenClaw 只是 AI 时代的 DOS，别慌！ · 抖音文字稿 · Zack"><meta name="twitter:description" content="#openclaw #ai #电子虾  Openclaw只是Ai时代的dos.别慌！"><meta name="twitter:image" content="https://zackzeng.com/images/home/desk.webp"><script>
+      (function () {
+        var root = document.documentElement;
+        var timer;
+        var mode;
+
+        function readPreference() {
+          try { return localStorage.getItem('zack-theme'); } catch (e) { return null; }
+        }
+
+        function applyTheme() {
+          clearTimeout(timer);
+          if (mode === 'light' || mode === 'dark') {
+            root.dataset.theme = mode;
+          } else {
+            var now = new Date();
+            var hour = now.getHours();
+            root.dataset.theme = hour >= 6 && hour < 18 ? 'light' : 'dark';
+            var next = new Date(now);
+            if (hour >= 18) next.setDate(next.getDate() + 1);
+            next.setHours(root.dataset.theme === 'light' ? 18 : 6, 0, 0, 0);
+            timer = setTimeout(applyTheme, next - now);
+          }
+          var auto = document.getElementById('autoTheme');
+          if (auto) auto.setAttribute('aria-pressed', String(!mode));
+        }
+
+        function restore() {
+          var saved = readPreference();
+          mode = saved === 'dark' || saved === 'light' ? saved : null;
+          applyTheme();
+        }
+
+        // Resolve the scene before first paint, even when storage is unavailable.
+        restore();
+        window.addEventListener('storage', function (e) {
+          if (e.key === 'zack-theme' || e.key === null) restore();
+        });
+        window.addEventListener('pageshow', function (e) {
+          if (e.persisted) restore();
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && !mode) applyTheme();
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+          if (root.classList.contains('home')) setTimeout(function () { root.classList.add('intro-played'); }, 1500);
+          function select(v, el) {
+            mode = v;
+            try { v ? localStorage.setItem('zack-theme', v) : localStorage.removeItem('zack-theme'); } catch (e) {}
+            root.classList.add('intro-played');
+            if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { applyTheme(); return; }
+            var b = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+            var x = b ? b.left + b.width / 2 : innerWidth / 2, y = b ? b.top + b.height / 2 : 0;
+            var r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+            root.classList.add('vt-theme');
+            var t = document.startViewTransition(applyTheme), done = function () { root.classList.remove('vt-theme'); };
+            t.ready.then(function () {
+              root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
+                { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+            }).catch(function () {});
+            t.finished.then(done, done);
+          }
+          var tb = document.getElementById('themeBtn'), auto = document.getElementById('autoTheme');
+          if (tb) tb.addEventListener('click', function (e) { select(root.dataset.theme === 'dark' ? 'light' : 'dark', e.currentTarget); });
+          if (auto) { auto.addEventListener('click', function (e) { select(mode ? null : root.dataset.theme, e.currentTarget); }); applyTheme(); }
+        });
+      })();
+    </script><link rel="stylesheet" href="/_astro/_slug_.GOqBNcwj.css"></head> <body> <div class="sky-twinkle" aria-hidden="true"></div> <div class="grid-overlay" aria-hidden="true"> <div class="grid-overlay-inner"> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> </div> </div> <header class="site-header" id="siteHeader"> <div class="container header-inner"> <a class="home-logo" href="/" aria-label="Zack 真大虾，返回首页"> <span class="by-day">Zack. <i>since 2017</i></span> <span class="by-night">☾ Zack’s Room</span> </a> <div class="nav-right"> <nav class="nav-links" aria-label="主导航"> <a class="nav-link" href="/"> 首页 </a><a class="nav-link" href="/works/"> 作品 </a><a class="nav-link" href="/playables/"> 试玩 </a><a class="nav-link active" href="/douyin/"> 抖音 </a><a class="nav-link" href="/posts/"> 文章 </a><a class="nav-link" href="/notes/"> 小念头 </a><a class="nav-link" href="/about/"> 关于 </a> </nav> <div class="scene-controls" role="group" aria-label="全站昼夜模式"> <button id="themeBtn" type="button"> <span class="by-day">☾ 夜间阁楼</span> <span class="by-night">☀ 白天书桌</span> </button> <button id="autoTheme" type="button" aria-pressed="false" aria-label="自动切换，早六点到晚六点显示书桌" title="当地时间 06:00 至 18:00 显示书桌，其余时间显示阁楼">自动</button> </div> <button class="icon-btn" id="gridBtn" type="button" title="按 G 显示/隐藏瑞士网格" aria-label="切换网格"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"> <rect x="3" y="3" width="18" height="18" rx="2"></rect> <path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path> </svg> </button> <button class="icon-btn mobile-menu-btn" id="menuBtn" type="button" title="菜单" aria-label="菜单" aria-controls="mobileDrawer" aria-expanded="false"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <path d="M4 8h16M4 16h16"></path> </svg> </button> </div> </div> <div class="mobile-drawer" id="mobileDrawer"> <div class="mobile-drawer-list"> <a class="mobile-drawer-link" href="/"> <span>首页</span> <span class="mono">/</span> </a><a class="mobile-drawer-link" href="/works/"> <span>作品</span> <span class="mono">/works/</span> </a><a class="mobile-drawer-link" href="/playables/"> <span>试玩</span> <span class="mono">/playables/</span> </a><a class="mobile-drawer-link active" href="/douyin/"> <span>抖音</span> <span class="mono">/douyin/</span> </a><a class="mobile-drawer-link" href="/posts/"> <span>文章</span> <span class="mono">/posts/</span> </a><a class="mobile-drawer-link" href="/notes/"> <span>小念头</span> <span class="mono">/notes/</span> </a><a class="mobile-drawer-link" href="/about/"> <span>关于</span> <span class="mono">/about/</span> </a> </div> </div> </header> <main class="container">  <article class="reader-wrap" id="top"> <a class="back-link" href="/douyin/">← 返回抖音 · 真大虾🦐折腾日记</a> <h1 class="reader-title">OpenClaw 只是 AI 时代的 DOS，别慌！</h1> <div class="reader-meta"> <span>2026-03-07 17:07</span> <span class="src-chip dy">抖音视频 + 文字稿</span> <span>赞 170</span> <span>收藏 63</span> <span>评论 8</span> <span>转发 3</span> </div> <!-- Video Embed + Direct Open --> <section class="dy-video-stage"> <div class="dy-player-shell"> <iframe class="dy-iframe" src="https://open.douyin.com/player/video?vid=7614437868820607817&autoplay=0" title="OpenClaw 只是 AI 时代的 DOS，别慌！" loading="lazy" allowfullscreen referrerpolicy="no-referrer"></iframe> </div> <div class="dy-stage-bar"> <span class="dy-stage-hint">如当前浏览器限制内嵌播放，可直接跳转抖音原视频观看</span> <div class="dy-stage-actions"> <a class="btn-solid" href="https://www.douyin.com/video/7614437868820607817" target="_blank" rel="noopener">在抖音打开原视频 ↗</a> <a class="btn-outline" href="https://www.douyin.com/user/MS4wLjABAAAA7aHk7nRsK45HaAOh2SZ_IJ_8p5RAB-diw1Xpf6QHZT4?from_tab_name=main" target="_blank" rel="noopener">抖音主页 ↗</a> </div> </div> </section> <!-- Full Transcript --> <section class="transcript-sec"> <div class="sub-bar"> <span class="sub-label">口播文字稿（约 658 字）</span> <button class="btn-outline" id="copyTranscriptBtn" type="button" style="padding:4px 10px;font-size:12px;">复制文字稿</button> </div> <div class="prose" id="transcriptBody"> <p>我最近身边很多大厂的朋友或者创业的朋友都在问一个问题：你装龙虾了没有？我装了，我部署在我们公司很多业务上已经在用了。有类似数据分析的agent、投手的agent、素材箱的agent，用完之后可能有生产力的提升。但是我在这里其实今天想跟大家说的一件事情就是：其实普通人不着急现在去琢磨龙虾。为什么？有一个规律就是：生产力的爆发远远领先于生产关系，这是一个历史规律。</p><p>然后我们从历史规律里面来看现在，就像电脑刚出来的时候是dos操作系统，ios操作系统你不觉得跟龙虾很像吗？还有手搓配置文件，然后要用一些什么a盘、软盘的东西去折腾数据，然后你那个时候要记那种命令行的代码，什么怎么启动，很像。</p><p>然后自从windows出来之后，鼠标一点就搞定了这些事情。所以windows九五大概发布五年之后全球pc的销量就超过了，翻了一倍。也就是说生产力这个东西在dos时代电脑已经可以提供了，为什么是在pcwindows出来之后才让这件事情普惠到大众？</p><p>其实同类比，现在的大龙虾oklo其实就这么一个状态，它对生产力有提升，但它门槛非常高，它还只是可能开源的第一版。然后我们现在就被很多知识焦虑的贩子们告诉你：你没有龙虾就跟不上时代了。我觉得远远不是这样，因为我相信现在的ai的发展速度可能三个月后甚至六个月后，面向普通人的windows叫做agentos的windows版本它可能就会面试，到时候上车也来得及。</p><p>然后你关注我什么时候上车以及agent有什么用，可能我也可以介绍一下我们自己的agent值是什么，我到时候再给你分享。</p> </div> <div class="dy-caption-box"> <div class="dy-caption-label">原视频简介与话题</div> <p style="margin:0;">#openclaw #ai #电子虾  Openclaw只是Ai时代的dos.别慌！</p> </div> </section> <!-- Prev / Next --> <nav class="dy-pager" aria-label="相邻视频"> <a class="dy-pager-link" href="/douyin/7615168303955685486/"> <span class="dy-pager-dir">← 上一条</span> <span class="dy-pager-title">AI 时代第一步，先学会花钱</span> </a> <span></span> </nav> </article> <script>
+    (function () {
+      var btn = document.getElementById('copyTranscriptBtn');
+      var body = document.getElementById('transcriptBody');
+      if (btn && body) {
+        btn.addEventListener('click', function () {
+          var text = body.innerText.trim();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var old = btn.textContent;
+              btn.textContent = '已复制';
+              setTimeout(function () { btn.textContent = old; }, 1600);
+            }).catch(function () {});
+          }
+        });
+      }
+    })();
+  </script>  <section class="contact-strip"> <div class="contact-text"> <p>想看最新 AI 工具实测与折腾日常，欢迎来抖音或 X 找我聊。</p> <small>抖音号 3439168897（真大虾🦐折腾日记）· X @zack_zeng · 开源项目建议欢迎提 GitHub Issues</small> </div> <div class="contact-btns"> <a class="btn-solid" href="https://www.douyin.com/user/MS4wLjABAAAA7aHk7nRsK45HaAOh2SZ_IJ_8p5RAB-diw1Xpf6QHZT4?from_tab_name=main" target="_blank" rel="noopener">抖音主页 · 真大虾🦐折腾日记 ↗</a> <a class="btn-outline" href="https://x.com/zack_zeng" target="_blank" rel="noopener">X · @zack_zeng ↗</a> <a class="btn-outline" href="https://github.com/zackzeng00" target="_blank" rel="noopener">GitHub</a> </div> </section> <footer class="site-footer"> <div class="footer-cols"> <div> <div class="f-col-title">站内</div> <div class="f-links"> <a href="/works/">作品</a> <a href="/playables/">试玩合集</a> <a href="/douyin/">抖音</a> <a href="/posts/">文章</a> <a href="/notes/">小念头</a> <a href="/archives/">归档</a> <a href="/tags/">标签</a> <a href="/about/">关于</a> </div> </div> <div> <div class="f-col-title">关联平台</div> <div class="f-links"> <a href="https://www.douyin.com/user/MS4wLjABAAAA7aHk7nRsK45HaAOh2SZ_IJ_8p5RAB-diw1Xpf6QHZT4?from_tab_name=main" target="_blank" rel="noopener">抖音主页（3439168897）</a> <a href="https://x.com/zack_zeng" target="_blank" rel="noopener">X (@zack_zeng)</a> <a href="https://github.com/zackzeng00" target="_blank" rel="noopener">GitHub</a> <a href="https://zackzeng.com/genius-star-game/" target="_blank" rel="noopener">天才之星</a> <a href="https://wiki.zackzeng.com/" target="_blank" rel="noopener">旧 Wiki</a> </div> </div> <div> <div class="f-col-title">站点</div> <div class="footer-meta">
+Astro · GitHub Pages<br> <a href="/rss.xml">/rss.xml</a> · <a href="/sitemap-index.xml">/sitemap</a> · <a href="/llms.txt">/llms.txt</a><br>
+按 <span class="kbd">G</span> 显示网格 · 更新于 2026-12-07 </div> </div> </div> <div class="footer-bottom"> <span>© 2026 Zack · 真大虾</span> <a class="sec-more" href="#top" style="font-size:12px;">回到顶部 ↑</a> </div> </footer> </main> <script>
+      (function () {
+        var gridBtn = document.getElementById('gridBtn');
+        var menuBtn = document.getElementById('menuBtn');
+        var drawer = document.getElementById('mobileDrawer');
+
+        function toggleGrid() {
+          var on = document.body.classList.toggle('show-grid');
+          if (gridBtn) gridBtn.classList.toggle('on', on);
+        }
+        if (gridBtn) gridBtn.addEventListener('click', toggleGrid);
+        document.addEventListener('keydown', function (e) {
+          if (document.body.classList.contains('phone-modal-open')) return;
+          if ((e.key === 'g' || e.key === 'G') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            var t = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+            if (t !== 'input' && t !== 'textarea') toggleGrid();
+          }
+        });
+
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', function () {
+            menuBtn.setAttribute('aria-expanded', String(drawer.classList.toggle('open')));
+          });
+        }
+      })();
+    </script> </body> </html>

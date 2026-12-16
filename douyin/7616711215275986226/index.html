@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>Openclaw-龙虾养殖底层心法 · 抖音文字稿 · Zack</title><meta name="description" content="Openclaw-龙虾养殖底层心法 #openclaw #Ai #知识分享 #这也能开播"><meta name="author" content="Zack"><meta name="robots" content="index, follow"><link rel="canonical" href="https://zackzeng.com/douyin/7616711215275986226/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="Zack · 真大虾折腾日记" href="/rss.xml"><link rel="sitemap" href="/sitemap-index.xml"><meta property="og:site_name" content="Zack · 真大虾折腾日记"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="website"><meta property="og:title" content="Openclaw-龙虾养殖底层心法 · 抖音文字稿 · Zack"><meta property="og:description" content="Openclaw-龙虾养殖底层心法 #openclaw #Ai #知识分享 #这也能开播"><meta property="og:url" content="https://zackzeng.com/douyin/7616711215275986226/"><meta property="og:image" content="https://zackzeng.com/images/home/desk.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@zack_zeng"><meta name="twitter:title" content="Openclaw-龙虾养殖底层心法 · 抖音文字稿 · Zack"><meta name="twitter:description" content="Openclaw-龙虾养殖底层心法 #openclaw #Ai #知识分享 #这也能开播"><meta name="twitter:image" content="https://zackzeng.com/images/home/desk.webp"><script>
+      (function () {
+        var root = document.documentElement;
+        var timer;
+        var mode;
+
+        function readPreference() {
+          try { return localStorage.getItem('zack-theme'); } catch (e) { return null; }
+        }
+
+        function applyTheme() {
+          clearTimeout(timer);
+          if (mode === 'light' || mode === 'dark') {
+            root.dataset.theme = mode;
+          } else {
+            var now = new Date();
+            var hour = now.getHours();
+            root.dataset.theme = hour >= 6 && hour < 18 ? 'light' : 'dark';
+            var next = new Date(now);
+            if (hour >= 18) next.setDate(next.getDate() + 1);
+            next.setHours(root.dataset.theme === 'light' ? 18 : 6, 0, 0, 0);
+            timer = setTimeout(applyTheme, next - now);
+          }
+          var auto = document.getElementById('autoTheme');
+          if (auto) auto.setAttribute('aria-pressed', String(!mode));
+        }
+
+        function restore() {
+          var saved = readPreference();
+          mode = saved === 'dark' || saved === 'light' ? saved : null;
+          applyTheme();
+        }
+
+        // Resolve the scene before first paint, even when storage is unavailable.
+        restore();
+        window.addEventListener('storage', function (e) {
+          if (e.key === 'zack-theme' || e.key === null) restore();
+        });
+        window.addEventListener('pageshow', function (e) {
+          if (e.persisted) restore();
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && !mode) applyTheme();
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+          if (root.classList.contains('home')) setTimeout(function () { root.classList.add('intro-played'); }, 1500);
+          function select(v, el) {
+            mode = v;
+            try { v ? localStorage.setItem('zack-theme', v) : localStorage.removeItem('zack-theme'); } catch (e) {}
+            root.classList.add('intro-played');
+            if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { applyTheme(); return; }
+            var b = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+            var x = b ? b.left + b.width / 2 : innerWidth / 2, y = b ? b.top + b.height / 2 : 0;
+            var r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+            root.classList.add('vt-theme');
+            var t = document.startViewTransition(applyTheme), done = function () { root.classList.remove('vt-theme'); };
+            t.ready.then(function () {
+              root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
+                { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+            }).catch(function () {});
+            t.finished.then(done, done);
+          }
+          var tb = document.getElementById('themeBtn'), auto = document.getElementById('autoTheme');
+          if (tb) tb.addEventListener('click', function (e) { select(root.dataset.theme === 'dark' ? 'light' : 'dark', e.currentTarget); });
+          if (auto) { auto.addEventListener('click', function (e) { select(mode ? null : root.dataset.theme, e.currentTarget); }); applyTheme(); }
+        });
+      })();
+    </script><link rel="stylesheet" href="/_astro/_slug_.GOqBNcwj.css"></head> <body> <div class="sky-twinkle" aria-hidden="true"></div> <div class="grid-overlay" aria-hidden="true"> <div class="grid-overlay-inner"> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div> </div> </div> <header class="site-header" id="siteHeader"> <div class="container header-inner"> <a class="home-logo" href="/" aria-label="Zack 真大虾，返回首页"> <span class="by-day">Zack. <i>since 2017</i></span> <span class="by-night">☾ Zack’s Room</span> </a> <div class="nav-right"> <nav class="nav-links" aria-label="主导航"> <a class="nav-link" href="/"> 首页 </a><a class="nav-link" href="/works/"> 作品 </a><a class="nav-link" href="/playables/"> 试玩 </a><a class="nav-link active" href="/douyin/"> 抖音 </a><a class="nav-link" href="/posts/"> 文章 </a><a class="nav-link" href="/notes/"> 小念头 </a><a class="nav-link" href="/about/"> 关于 </a> </nav> <div class="scene-controls" role="group" aria-label="全站昼夜模式"> <button id="themeBtn" type="button"> <span class="by-day">☾ 夜间阁楼</span> <span class="by-night">☀ 白天书桌</span> </button> <button id="autoTheme" type="button" aria-pressed="false" aria-label="自动切换，早六点到晚六点显示书桌" title="当地时间 06:00 至 18:00 显示书桌，其余时间显示阁楼">自动</button> </div> <button class="icon-btn" id="gridBtn" type="button" title="按 G 显示/隐藏瑞士网格" aria-label="切换网格"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"> <rect x="3" y="3" width="18" height="18" rx="2"></rect> <path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path> </svg> </button> <button class="icon-btn mobile-menu-btn" id="menuBtn" type="button" title="菜单" aria-label="菜单" aria-controls="mobileDrawer" aria-expanded="false"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <path d="M4 8h16M4 16h16"></path> </svg> </button> </div> </div> <div class="mobile-drawer" id="mobileDrawer"> <div class="mobile-drawer-list"> <a class="mobile-drawer-link" href="/"> <span>首页</span> <span class="mono">/</span> </a><a class="mobile-drawer-link" href="/works/"> <span>作品</span> <span class="mono">/works/</span> </a><a class="mobile-drawer-link" href="/playables/"> <span>试玩</span> <span class="mono">/playables/</span> </a><a class="mobile-drawer-link active" href="/douyin/"> <span>抖音</span> <span class="mono">/douyin/</span> </a><a class="mobile-drawer-link" href="/posts/"> <span>文章</span> <span class="mono">/posts/</span> </a><a class="mobile-drawer-link" href="/notes/"> <span>小念头</span> <span class="mono">/notes/</span> </a><a class="mobile-drawer-link" href="/about/"> <span>关于</span> <span class="mono">/about/</span> </a> </div> </div> </header> <main class="container">  <article class="reader-wrap" id="top"> <a class="back-link" href="/douyin/">← 返回抖音 · 真大虾🦐折腾日记</a> <h1 class="reader-title">Openclaw-龙虾养殖底层心法</h1> <div class="reader-meta"> <span>2026-03-13 20:09</span> <span class="src-chip dy">抖音视频 + 文字稿</span> <span>赞 6</span> <span>收藏 5</span> <span>评论 0</span> <span>转发 0</span> </div> <!-- Video Embed + Direct Open --> <section class="dy-video-stage"> <div class="dy-player-shell"> <iframe class="dy-iframe" src="https://open.douyin.com/player/video?vid=7616711215275986226&autoplay=0" title="Openclaw-龙虾养殖底层心法" loading="lazy" allowfullscreen referrerpolicy="no-referrer"></iframe> </div> <div class="dy-stage-bar"> <span class="dy-stage-hint">如当前浏览器限制内嵌播放，可直接跳转抖音原视频观看</span> <div class="dy-stage-actions"> <a class="btn-solid" href="https://www.douyin.com/video/7616711215275986226" target="_blank" rel="noopener">在抖音打开原视频 ↗</a> <a class="btn-outline" href="https://www.douyin.com/user/MS4wLjABAAAA7aHk7nRsK45HaAOh2SZ_IJ_8p5RAB-diw1Xpf6QHZT4?from_tab_name=main" target="_blank" rel="noopener">抖音主页 ↗</a> </div> </div> </section> <!-- Full Transcript --> <section class="transcript-sec"> <div class="sub-bar"> <span class="sub-label">口播文字稿（约 6372 字）</span> <button class="btn-outline" id="copyTranscriptBtn" type="button" style="padding:4px 10px;font-size:12px;">复制文字稿</button> </div> <div class="prose" id="transcriptBody"> <p>Openclaw-龙虾养殖底层心法 #openclaw #Ai #知识分享 #这也能开播接着上次聊龙虾，今天再聊点龙虾相关的东西。图片展示了&#39;机械龙虾饲养与维修手册&#39;的封面,包含&#39;CLASSIFIED: OPENCLAW&#39;&#39;V1.0 USER GUIDE&#39;等标识,以及&#39;为什么你的AI看起来不太聪明？——小白专属的底层逻辑与避坑指南&#39;的标题,与文本中&#39;接着上次聊龙虾&#39;的主题呼应,作为章节引入的视觉辅助。</p><p>http://image-dy-his-zjg.byted.org/storage/v1/tos-cn-vfp-0015c002/BGuCACB80DAgwtmokLOeISsCI2mBagCMBAQS7BJIkYIErMOxg1eDAAAAAAAFp1RJNTSVNUTMZzVMNjNWFUUA0XOEDhYlxJGdBAAAAAAAAAAAAAAAAAAAAgR9kuapGSyqCASR1MQDUgJgwtmokLOeISsCI2mBagCMBA9015d07ac31cc5230d5178de753d6735?caller=data.search.rank_mm_data&amp;category=0000_0&amp;frame_no=52&amp;provider=aweme&amp;rc=QGkzb240bjlyd3k5MzM0aTMzQGEjLl5gLjJkNG9tYS0tZC0wc3M%3D&amp;session=frame_cut&amp;signature=VARCH1-HMAC-SHA1%3Afcfc52beaf8e39b8880ca8a84b38b74a%3A1810268885%3ArgyDmgJUrKmKf6MRoU9fQZljO5I%3D&amp;vf_create_time=1773403826</p><p>就是龙虾这么火，大家都说养龙虾，但是你其实了解龙虾吗？所以我今天这边主要讲的其实就是一些龙虾饲养与养殖的一些底层心法与手册。因为就像你养猫养狗，你如果不了解猫狗，当他碰到一个问题的时候，你要说去怎么养。其实对于你来说，还是有些知其然而不知其所以然，所以会有些难度。</p><p>所以说今天我就换一种形式，会结合图片的形式去跟大家讲一讲这个龙虾的饲养与维修手册。那先从第一个开始讲，就是说为什么你的龙虾跟别人的龙虾养起来会觉得说差距会很大。图片以漫画形式呈现&#39;为什么我的AI看起来像个‘人工智障’？&#39;,左侧人物因AI问题苦恼,右侧龙虾形象旁有&#39;这个龙虾的‘脑子’不够用&#39;&#39;这个龙虾的‘手脚’没长全&#39;等文字,对应文本中&#39;为什么你的龙虾跟别人的龙虾养起来会觉得说差距会很大&#39;的问题,作为问题引入的视觉辅助。</p><p>http://image-dy-his-jj.byted.org/storage/v1/tos-cn-vfp-0015c002/BGu0D86656FDx0TlnhF30NTBEbzANQBmAAIq9gqd5hwhVGnYgOfBAAAAAAAHZlSERkRTd1VUFEWKRzVKFUUAMtLeQ4wKjTMaBAAAAAAAAAAAAAAAAAAAAgeelRCaNfmBdAgUUND0AFYyQM9U5ZYxNdzUAx2MQDUgJAA1c0efa513cbe2d543db5b755de20ac88?caller=data.search.rank_mm_data&amp;category=0000_0&amp;frame_no=1191&amp;provider=aweme&amp;rc=QGkzb240bjlyd3k5MzM0aTMzQGEjLl5gLjJkNG9tYS0tZC0wc3M%3D&amp;session=frame_cut&amp;signature=VARCH1-HMAC-SHA1%3Afcfc52beaf8e39b8880ca8a84b38b74a%3A1810268885%3AifcEcua3Ycs0oofR7uMWyGi%2BKGY%3D&amp;vf_create_time=1773403826</p><p>那其实这个地方我一会跟大家打个比方，我们拆解出来讲讲为什么会有这个变化。首先呢，龙虾你可以理解，大语言模型是一个类似躯干的一个东西，它是没有脑子，有一点点手脚，可能它内置了一点点手脚。这么一个概念，你先把它当成个龙虾想。</p><p>图片标题为&#39;核心解剖学:龙虾只是一个躯干&#39;,左侧黄色框标注&#39;大脑=大语言模型（LLM）,比如Claude、GPT、Deepseek,这是龙虾的核心,决定了它懂不懂你的意思,会不会逻辑推理&#39;,右侧黄色框标注&#39;手脚=工具与技能（Tools &amp; Skills）,比如联网搜索、查日历、读文件,没有手脚,它就只是一个被封印的纯大脑&#39;,对应文本中&#39;大语言模型是类似躯干的东西,大脑是大语言模型,手脚是工具能力&#39;的比喻,作为核心概念的视觉辅助。</p><p>http://image-dy-his-zjg.byted.org/storage/v1/tos-cn-vfp-0015c002/BGu83EC51CBNGE45gCmD8FkBEbzANQBmAAIp9ghYUPLiVGnYQS6AAAAAAAATlVWZNkWFJzNQdDUEZkMCFUUAkd30ziYlxJGzAAAAAAAAAAAAAAAAAAAAAwwXtgu6qYpiCQPR1MQDUgJNGE45gCmD8FkBEbzANQBmAAec3779941f94e3dca086eec7f990f1f9?caller=data.search.rank_mm_data&amp;category=0000_0&amp;frame_no=1797&amp;provider=aweme&amp;rc=QGkzb240bjlyd3k5MzM0aTMzQGEjLl5gLjJkNG9tYS0tZC0wc3M%3D&amp;session=frame_cut&amp;signature=VARCH1-HMAC-SHA1%3Afcfc52beaf8e39b8880ca8a84b38b74a%3A1810268885%3AWLi6%2B3gTBTSJ1COa7icaY2Oywoo%3D&amp;vf_create_time=1773403826</p><p>那我们现在的大语言模型就是它的大脑，那每个人养的虾用的脑子是不一样的。所以说可能很多人的龙虾的初识智商跟智力就不一样。那其次就是我们所谓的手脚，手脚就是你给它封装的一些工具、能力，所谓的你能了解到的类似skill、类似tools这些东西就是它的能力。</p><p>龙虾初识的时候预装了一部分的能力，可能包含了类似联网搜索啊，但是这些能力可能很多大语言模型封装的里面，它自带了这些能力都已经自带了。所以说把龙虾拆成躯干跟脑子来说，我们针对各个的特点，我们可以更好的去了解怎么去养龙虾。那其次，首先先讲讲大脑。</p><p>哎呀，大脑这个东西其实很复杂，那分了好几个问题。我想先说说再底层一样东西，什么是大语言模型。那大语言模型我觉得通俗易懂的打个比方，就是你把世界上所有的文字知识全部整理成一本书，然后把这本书丢给机器，机器学完之后，他你可以理解他记住了这本书，他知道哪个字后面蹦哪个字的概率高，哪一段字后面被蹦哪一段字的概率比较高。</p><p>图片标题为&#39;大脑问题三:AI只有‘鱼的记忆’,一键清空才是常态&#39;,左侧漫画展示龙虾在桌子前工作,右侧文字说明&#39;它还没有‘记忆’功能,每次对话开始,桌子必定是一张白纸,它完全不记得你是谁&#39;,对应文本中&#39;龙虾没有记忆&#39;的问题,作为大脑特性的视觉辅助。</p><p>http://image-dy-his-jj.byted.org/storage/v1/tos-cn-vfp-0015c002/BGuBA8F4A30OrtmokLOeISsCI2mBagCMBAQS7BkTCFvDrMOxwd7BAAAAAAA0M0R1AFS24EVRVjVDp0MKFUUAwrDo4dYlxJGYBAAAAAAAAAAAAAAAAAAAAQ7KYANBJ08zAAQR1MQDUgJOrtmokLOeISsCI2mBagCMBA647dde2878f2331f47d250aade013942?caller=data.search.rank_mm_data&amp;category=0000_0&amp;frame_no=3541&amp;provider=aweme&amp;rc=QGkzb240bjlyd3k5MzM0aTMzQGEjLl5gLjJkNG9tYS0tZC0wc3M%3D&amp;session=frame_cut&amp;signature=VARCH1-HMAC-SHA1%3Afcfc52beaf8e39b8880ca8a84b38b74a%3A1810268885%3AAQemX1z%2FWB5PLpTuDsWs61nju6U%3D&amp;vf_create_time=1773403826</p><p>那基于这种逻辑，你可以理解成说他知道的很多，但是他其实也是基于概率，就是哪个字跟哪个字的关联性更高来蹦的。所以就导致了第一个很大的问题，龙虾他其实是没有记忆这个东西的。也就你的那个脑子，你。现在看上去，他能记住你聊的很多话，本质上其实是很多工程师在背后做了很多工程化的事情，让他变得有记忆。</p><p>那就像啊，有一个很很有名的很有意思的例子，就是在最开始的时候，大元模型上线的时候，你问大元模型今天星期几？这个问题语言模型是回答不了的。因为当他被训练完的那一刻为止，他的知识就是固化了，你问他星期几这个问题，他其实答不出来的。</p><p>今天星期一、星期二、星期三、星期四、星期五、星期天，他的概率可能对他来说都是一样的，所以说他回答哪个都可能也都可能是错的。所以解决这个问题其实是做了很多工程化的修改，就比如说你在问这个问题的同时，你的聊天窗口你不管是用千问豆包，他都在背后加入了一个称之为系统的指示词的东西。</p><p>可能加入了今天是几月几号、北京时间多少多少，把这个词给了语言模型，结合你问的那个问题，他就能回答你的问题。所以说你可以理解，呃，大语言模型聊天的这个大脑，首先他没有记忆，他所有的事情说完就丢，说完就忘，说完每一次问他都是一次全新的问题。</p><p>你可以这么理解，所以所有的工程化的手段之后，就导致了一个问题，你在每个大语言模型训练的时候，他其实都有称之为脑容量的这么个东西，就是每个脑子聪明程度不一样。那脑容量用专业的名词，你可能以前听过，叫做上下文窗口，有多少8k，token现在常用的是200k，260k。</p><p>大概是什么意思？也就是说，我一次可以给他说过的话，就举个例子，你跟他聊了很多轮，他其实会把你每一轮的对话全部再丢回给他，从而让你有一种他记得你上次说了什么的这种错觉。但是你一旦超过了一个极限，所谓的极限，你可能就是举个例子，200k怎么换算成文字？</p><p>简单点，换算不一定全对，因为这个计算方式中外的模型可能会不一样，国内的模型可能偏中文语料训练的多一个token，就大概等于一个文字。国外的可能大概是一个token等于1.5到2个文字。所以说你大概就想想，当你上下文一共说了两百万字的时候，它其实已经不能处理你这个信息了。</p><p>那这个时候就会出现一些混乱的东西，但是你可能觉得你跟他说话没有那么多，但是其实你会发现，因为要工程化的解决，很多问题。系统，它会把你很多的历史对话都又传回去给它，所以无形之中，你虽然没说这么多字，但是上下文累积起来，它其实可能就超过了它所能接纳的一个极限。</p><p>那就比如说它还有另外一个问题，就是说你的整个上下文，它对前、后的最开始跟最后的那一段，它会记得很清楚。中间的会被丢掉，这就是现在大语言模型的一个通病，是个问题，解决不了。所以说这是你要了解你的大模型的大脑，它的一些特性。</p><p>那这就是它的特性之一，那其次还有一个问题，就是不同的模型，它的聪明程度是不一样的。因为就像你现在接触大模型的时候，你会面临很多选择，有千问的、有豆包的、有国外的、CloudCode的、Jimmynike的、GPT的。这其实不同的模型，它们的首先智力不一样，智力可能来源于几块，有很多块，还不是几块，一下说不清，就举几个简单例子，让你快速的知道。</p><p>比如说国内的，它可能用了很多国内的语料，中文语料去训练，所以说它对中文的了解跟聪明程度，理解意思它可能会比国外的好一点。但是国外的，它可能在工程化、训练的量、参数的维度上面，会比国内的模型更聪明一点。所以说不同的模型，不同的参数，不同的规模，不同的架构，都会导致不同的模型，有不同的智能跟智力。</p><p>所以基于这个，我们就解释清楚了你的这只大模型，它的脑子大概是一个什么样的样子。你需要跟它怎么样去交互，下面就讲到工具。工具其实就是它的工具嘛，就像刚刚你已经把一个最聪明的大模型请到了你的大模型里面，就把它关在一个独立的房间里，什么也没有给它，你去问它说：‘你给我上网搜个什么东西吧。’</p><p>它解决不了，所以说这个时候需要做的就是我们所谓的skill跟tools，你要去安装对应的东西，这些教程相关的。我不太想细说，但是我就说几个简单的案例跟例子，让你感觉一下大模型跟工具之间的关系。就举个例子，在飞书里，我们身边有个案例，就是说有同事说‘你把某某某文件发给我’，结果它在飞书里面回了一段，这个文件所在本地的一段文字，就是说C盘的Program Files文件夹下的某个文件（比如XX点XX的文件），它就把这句话发出来了。</p><p>其实它背后的意思呢，主要是因为。说他没有掌握发文件的这个工具，他没学会，他只脑子到位了。脑子知道我要发这个东西，但是身体没有到位，身体不知道怎么发出去。所以说这个时候就是相当于工具没有准备好。所以基于刚刚所有收获的东西，我们总结下来就是几个你要清楚的知道什么是脑子导致的问题，什么是工具导致的问题。</p><p>像表现的几个特征，有什么逻辑比较差、复杂的任务、胡言乱语。这些呢其实就是脑子比较弱，你选的这个模型不合适，或者说你这个任务太复杂，丢三落四、无视中间关键关键的要求。那这些点呢，通常出现在刚刚所说的模型的能力不够，他的他的一些通病。</p><p>有些模型因为知道有这个病真，他做了很多工程化的处理去缓解了这部分的一些能力。所以说这部分也是基于说脑子不对。所以说如果碰到这种问题，你想的就是应该换脑子，但是刚刚聊过的事情又忘了，没有记忆。那其实这个事情呢，两者其实兼有，也可能是工程上的问题。</p><p>就举个例子，我之前就出现过我的龙虾，它的那个叫做memory系统没有生效，也就是说很多东西它该记得，它没有记住，没有再放回上下文。并不是模型出了问题，而是工程出了问题。并不是模型没记住，是你压根没把这个东西给它带过去。那个最后一个是找不到最新资料，无法操作软件。</p><p>那这些基本上就是缺手脚去找通用的一些办法。那就像在很多大网红的直播间里面，能看到他的龙虾好像无所不能。他这个时候我其实更多的觉得他是在有点割韭菜的嫌疑，他其实背后有可能有很多工程团队去帮他的手脚做的很好。他能很不需要特别健壮的脑子就能搞定这些事情，是因为他的工具已经搭建好了，他只需要去做一些语义的识别去执行这些工具就好。</p><p>所以说工具的重要性是非常能体现你这件事情是怎么落地的。脑子是属于可能这个事情的意图，他识不识别到最后龙虾的养成，相当于你要用合适的脑子配齐手脚，他就能做成一个完美的特工啊。所以今天这期时间比较长，能听完，希望能帮助你更好的理解龙虾他的养成与维修手册的一些底层心法。</p><p>那其实龙虾这件事情我觉得很重要，其实它背后也蕴藏了智能体的一个系统的运行的一些底层的东西。所以我觉得这个东西花点时间讲透，可能希望能帮到你。嗯。</p> </div> <div class="dy-caption-box"> <div class="dy-caption-label">原视频简介与话题</div> <p style="margin:0;">Openclaw-龙虾养殖底层心法 #openclaw #Ai #知识分享 #这也能开播</p> </div> </section> <!-- Prev / Next --> <nav class="dy-pager" aria-label="相邻视频"> <a class="dy-pager-link" href="/douyin/7618169971461459235/"> <span class="dy-pager-dir">← 上一条</span> <span class="dy-pager-title">程序员不知道自己干的是翻译，但翻译已经变天了 巴别塔，被语言不通所中断，那么…</span> </a> <a class="dy-pager-link right" href="/douyin/7615956097467223342/"> <span class="dy-pager-dir">下一条 →</span> <span class="dy-pager-title">AI不等于百度 用好Ai跑赢你的同事同行</span> </a> </nav> </article> <script>
+    (function () {
+      var btn = document.getElementById('copyTranscriptBtn');
+      var body = document.getElementById('transcriptBody');
+      if (btn && body) {
+        btn.addEventListener('click', function () {
+          var text = body.innerText.trim();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var old = btn.textContent;
+              btn.textContent = '已复制';
+              setTimeout(function () { btn.textContent = old; }, 1600);
+            }).catch(function () {});
+          }
+        });
+      }
+    })();
+  </script>  <section class="contact-strip"> <div class="contact-text"> <p>想看最新 AI 工具实测与折腾日常，欢迎来抖音或 X 找我聊。</p> <small>抖音号 3439168897（真大虾🦐折腾日记）· X @zack_zeng · 开源项目建议欢迎提 GitHub Issues</small> </div> <div class="contact-btns"> <a class="btn-solid" href="https://www.douyin.com/user/MS4wLjABAAAA7aHk7nRsK45HaAOh2SZ_IJ_8p5RAB-diw1Xpf6QHZT4?from_tab_name=main" target="_blank" rel="noopener">抖音主页 · 真大虾🦐折腾日记 ↗</a> <a class="btn-outline" href="https://x.com/zack_zeng" target="_blank" rel="noopener">X · @zack_zeng ↗</a> <a class="btn-outline" href="https://github.com/zackzeng00" target="_blank" rel="noopener">GitHub</a> </div> </section> <footer class="site-footer"> <div class="footer-cols"> <div> <div class="f-col-title">站内</div> <div class="f-links"> <a href="/works/">作品</a> <a href="/playables/">试玩合集</a> <a href="/douyin/">抖音</a> <a href="/posts/">文章</a> <a href="/notes/">小念头</a> <a href="/archives/">归档</a> <a href="/tags/">标签</a> <a href="/about/">关于</a> </div> </div> <div> <div class="f-col-title">关联平台</div> <div class="f-links"> <a href="https://www.douyin.com/user/MS4wLjABAAAA7aHk7nRsK45HaAOh2SZ_IJ_8p5RAB-diw1Xpf6QHZT4?from_tab_name=main" target="_blank" rel="noopener">抖音主页（3439168897）</a> <a href="https://x.com/zack_zeng" target="_blank" rel="noopener">X (@zack_zeng)</a> <a href="https://github.com/zackzeng00" target="_blank" rel="noopener">GitHub</a> <a href="https://zackzeng.com/genius-star-game/" target="_blank" rel="noopener">天才之星</a> <a href="https://wiki.zackzeng.com/" target="_blank" rel="noopener">旧 Wiki</a> </div> </div> <div> <div class="f-col-title">站点</div> <div class="footer-meta">
+Astro · GitHub Pages<br> <a href="/rss.xml">/rss.xml</a> · <a href="/sitemap-index.xml">/sitemap</a> · <a href="/llms.txt">/llms.txt</a><br>
+按 <span class="kbd">G</span> 显示网格 · 更新于 2026-12-07 </div> </div> </div> <div class="footer-bottom"> <span>© 2026 Zack · 真大虾</span> <a class="sec-more" href="#top" style="font-size:12px;">回到顶部 ↑</a> </div> </footer> </main> <script>
+      (function () {
+        var gridBtn = document.getElementById('gridBtn');
+        var menuBtn = document.getElementById('menuBtn');
+        var drawer = document.getElementById('mobileDrawer');
+
+        function toggleGrid() {
+          var on = document.body.classList.toggle('show-grid');
+          if (gridBtn) gridBtn.classList.toggle('on', on);
+        }
+        if (gridBtn) gridBtn.addEventListener('click', toggleGrid);
+        document.addEventListener('keydown', function (e) {
+          if (document.body.classList.contains('phone-modal-open')) return;
+          if ((e.key === 'g' || e.key === 'G') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            var t = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+            if (t !== 'input' && t !== 'textarea') toggleGrid();
+          }
+        });
+
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', function () {
+            menuBtn.setAttribute('aria-expanded', String(drawer.classList.toggle('open')));
+          });
+        }
+      })();
+    </script> </body> </html>
