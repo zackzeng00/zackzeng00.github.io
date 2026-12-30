@@ -1,0 +1,1616 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>魔方练习台 · Zack</title>
+<meta name="description" content="照着手里的三阶魔方涂颜色，自动找到下一步，再跟着 3D 动画一转一转做。CFOP 四关都能单独练。">
+<meta name="author" content="Zack">
+<link rel="canonical" href="https://zackzeng.com/demos/cube/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="魔方练习台 · Zack">
+<meta property="og:description" content="照着手里的三阶魔方涂颜色，自动找到下一步，再跟着 3D 动画一转一转做。CFOP 四关都能单独练。">
+<meta property="og:url" content="https://zackzeng.com/demos/cube/">
+<meta property="og:image" content="https://zackzeng.com/images/home/cube-turn.webp?v=8b94424f"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none'">
+<style>body{margin:0;background:#f5f4ec}.siteBar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#153e37;color:#efffd9;font:14px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;padding:0 max(14px,calc((100vw - 1080px)/2))}.siteBar a{color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.siteBar a:hover{text-decoration:underline;text-underline-offset:4px}.siteBar a:focus-visible{outline:2px solid #dcf8a5;outline-offset:-2px}</style>
+<nav class="siteBar" aria-label="站点"><a href="/works/">← Zack 的作品</a><a href="/demos/cube/atlas/">公式图鉴 →</a></nav>
+<div id="offline"><p>练习台需要 JavaScript。也可以直接看<a href="/demos/cube/atlas/">公式图鉴</a>。</p></div>
+<script type="module">
+
+const vec={U:[0,1,0],D:[0,-1,0],R:[1,0,0],L:[-1,0,0],F:[0,0,1],B:[0,0,-1]};
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0), add=(a,b)=>a.map((x,i)=>x+b[i]), mul=(v,k)=>v.map(x=>x*k);
+function rot(v,i,t){
+ let a=(i+1)%3,b=(i+2)%3,w=v.slice(),c=Math.cos(t),s=Math.sin(t);
+ w[a]=v[a]*c-v[b]*s; w[b]=v[a]*s+v[b]*c;return w
+}
+const home=[];
+for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+ let p=[x,y,z],id=Object.keys(vec).filter(k=>dot(p,vec[k])===1).join('');
+ for(let f of id)home.push({id,f,p,n:vec[f]})
+}
+function turn(m){
+ let v=vec[m[0]],i=v.findIndex(Boolean);
+ return {i,v,t:-v[i]*Math.PI/2*(m[1]=='2'?2:m[1]=="'"?-1:1)}
+}
+function move(state,m){
+ let {i,v,t}=turn(m),r=x=>rot(x,i,t).map(Math.round);
+ return state.map(s=>dot(s.p,v)==1?{...s,p:r(s.p),n:r(s.n)}:s)
+}
+const inv=m=>m[1]=='2'?m:m[1]?m[0]:m+"'",seq=(s,l)=>l.reduce(move,s);
+const ids=[...new Set(home.map(s=>s.id))],cross=ids.filter(x=>x.includes('D')&&x.length==2),slots=['RF','LF','RB','LB'],topIds=ids.filter(x=>x.includes('U')&&x.length>1);
+function score(s){
+ const ok=id=>s.every(q=>q.id!=id||dot(q.n,vec[q.f])==1);
+ return [cross.filter(ok).length,slots.filter(x=>ok(x)&&ok('D'+x)).length,s.filter(q=>q.f=='U'&&q.n[1]==1).length,topIds.filter(ok).length]
+}
+const alg=x=>x.split(' '),undo=(s,l)=>seq(s,l.slice().reverse().map(inv)),dir=v=>Object.keys(vec).find(k=>dot(v,vec[k])===1),pos=(s,id)=>s.filter(q=>q.id===id).map(q=>dir(q.n)).join('');
+const U=[[],['U'],['U2'],["U'"]],fish=alg("R U R' U R U2 R'"),stair=alg("F R U R' U' F'"),tc=alg("R U R' U' R' F R2 U' R' U' R U R' F'"),ua=alg("R U' R U R U R U' R' U' R2");
+const crossUp=s=>s.filter(q=>q.f=='U'&&q.id.length==2&&q.n[1]==1).map(q=>q.p[0]?(q.p[0]>0?'R':'L'):(q.p[2]>0?'F':'B')).sort().join('');
+const corners=s=>[[-1,1],[1,1],[1,-1],[-1,-1]].map(([x,z])=>dir(s.find(q=>q.p[0]==x&&q.p[2]==z&&q.f=='U'&&q.id.length==3).n)).join('');
+const lights=(s,face)=>new Set(s.filter(q=>q.p[1]===1&&q.id.length===3&&dir(q.n)===face).map(q=>q.f)).size===1;
+const done=(s,id)=>s.every(q=>q.id!==id||dir(q.n)===q.f);
+const row=(s,face)=>new Set(s.filter(q=>q.p[1]===1&&dir(q.n)===face).map(q=>q.f)).size===1;
+const sides=['L','B','R','F'],allLights=s=>sides.every(k=>lights(s,k));
+function solveTop(initial){
+ let s=initial,stages=[];
+ function push(name,u,m,why){
+  const moves=u.concat(m);if(!moves.length)return;
+  stages.push({name,moves,align:u.length,why});s=seq(s,moves)
+ }
+ const find=fn=>U.find(u=>fn(seq(s,u)));
+ for(let i=0;i<3&&crossUp(s).length<4;i++){
+  let e=crossUp(s),target=!e?'':/^(BF|LR)$/.test(e)?'LR':'BL';
+  push('爬楼梯',find(t=>crossUp(t)===target),stair,({LR:'横线摆平，再爬一级。',BL:'两条黄臂放左和后，再爬一级。','':'只有中心，任意方向起步。'})[target])
+ }
+ for(let i=0;i<3&&score(s)[2]!=9;i++){
+  const n=score(s)[2]-5;
+  push('金柱小鱼',find(t=>corners(t)[0]==='LUF'[n]),fish,n+' 个黄角朝上。把左前角的黄贴纸转到朝'+['左','上','前'][n]+'。')
+ }
+ for(let i=0;i<2&&!allLights(s);i++){
+  const u=find(t=>lights(t,'L'));
+  push('车灯换角',u||[],tc,u?'把同色两角放到左侧。':'没有车灯，先做一遍。')
+ }
+ push('角对中心',find(t=>topIds.filter(id=>id.length===3).every(id=>done(t,id))),[],'转顶层，让四角对准中心。')
+ for(let i=0;i<3&&score(s)[3]<8;i++){
+  const u=find(t=>row(t,'B'))||[];
+  push('三棱轮换',u,[...ua,...u.map(inv)],u.length?'把同色的一排转到背后，做完把顶层转回。':row(s,'B')?'保留背后整排，让另三棱轮换。':'还没整面，先做一次制造整面。')
+ }
+ if(score(s).join('')!=='4498')throw Error('顶层未完成');
+ return stages
+}
+function impact(s,l){
+ let b=s,used=new Set();
+ for(let m of l){
+  let v=turn(m).v;
+  b.forEach(q=>{if(q.id.length>1&&dot(q.p,v)==1)used.add(q.id)});
+  b=move(b,m)
+ }
+ return [used.size,new Set(s.filter((q,i)=>dot(q.n,b[i].n)!==1).map(q=>q.id)).size]
+}
+const plans=[alg("U' F2"),alg("R U2 R' U2 R U' R'"),fish,ua],starts=[,,,undo(home,ua)];
+for(let i=2;i>=0;i--)starts[i]=undo(starts[i+1],plans[i]);
+const seedStair=undo(home,[...stair,'U2',...stair,...stair]);
+const seedZero=undo(home,[...fish,...fish]),seedTwo=undo(home,['U2',...fish,"U'",...fish,'U2',...fish]);
+function shuffle(r=Math.random){
+ let s=home;
+ for(let i=0;i<12;i++)s=seq(s,[...U[Math.floor(r()*4)],...[stair,fish,tc,ua][Math.floor(r()*4)]]);
+ return s
+}
+const pair=['DRF','RF'],names=['白十字','搭档','黄朝上','顶归位'],navNames=['白十字','装一对','黄朝上','换座位','实战'],codes=['Cross','F2L','OLL','PLL','4 招'];
+const groups=[['c'],['f','ride','cut'],['o','stairs'],['p','lights'],['zero','two','mix']];
+const lessons={
+ c:['对准中心','白色到底就算到家？','白橙棱有两个门牌。先在顶层对橙中心，再翻到白底。','白橙棱在左上，直接翻到左下行吗？','行，白色到底','先对橙中心',1,'左面是绿中心。两色都对上，才算一条十字臂。'],
+ f:['藏块合体','让一块先下木马','白橙蓝角去掉白色，正好配橙蓝棱。先藏角，再让棱独自跑。','白十字暂时掉到 3，立刻关门吗？','等棱换位','马上关门',0,'等棱跑到后面再关门，角回顶层时才会和它贴在一起。'],
+ ride:['只转顶层','一起转，距离会变吗？','两块都在旋转木马上。点几次 U，观察黑点间隔。','再转四次，能拼成搭档吗？','能追上','一直隔开',1,'同一层刚性转动，角和棱的相对位置不变。切回「藏块合体」试试。'],
+ cut:['抽掉中步','开门又关门，谁挪窝了？','仍从同一个起点出发。拿掉中间的 U2，只做 R 和 R′。','白十字回来时，搭档能合体吗？','能合体','回到原点',1,'正反两步抵消。换到「藏块合体」，加回 U2 比一比。'],
+ o:['金柱小鱼','刚装好的搭档，又要拔出来？','盯住金框。先拔柱，多推一格，再从远端捞回。柱子回家，顶面却变了。','黄面 9/9，顶层就都归位了吗？','全归位了','座位可能还错',1,'这局最后只有 5/8 归位。方向对了，还要检查侧面。'],
+ stairs:['顶十字楼梯','同一招，能爬几级？','只看黄棱，忽略黄角。点 → 拐角 → 一字 → 十字，每一级都用同一招。','拐角出现后需要换招吗？','摆到左后再来','换个新招',0,'本局多一个 U2，把两条黄臂放到左和后。横线摆平后再做一次。'],
+ p:['三棱轮换','转了 11 步，谁真的换座？','开局只有三条棱站错。让蓝去右、绿去左、橙回前。','整组做完，13 块里有几块没回原位？','3 块','13 块',0,'其余 10 块都回到原位和原朝向。看首尾差别，就知道借了谁。'],
+ lights:['车灯换角','车灯能告诉你什么？','侧面顶排两端同色，就是一对车灯。这局把车灯放在左边，换右边两角。','角归位时，棱也必须全部归位吗？','必须同时好','可以稍后再管',1,'换角会带动棱。这局结束还剩三条棱，切回「三棱轮换」接着做。'],
+ zero:['对称十字','没有黄角朝上，也能用小鱼？','看左前角。0 个黄角朝上，让它的黄贴纸朝左。做完重新数。','先做一遍小鱼，期待什么？','立刻全黄','先翻起一个角',1,'先从 0 个到 1 个，再把朝上的黄角放左前。这局两遍全黄。'],
+ two:['双头灯','两角朝上，为什么先变少？','2 个黄角朝上，让左前角的黄贴纸朝前。每轮先转顶层摆位。','一遍后黄角从 2 变 1，走错了吗？','继续看左前角','马上退回去',0,'1 个朝上时，把它放在左前再做。这局共三遍，底两层每轮都回来。'],
+ mix:['随机顶层','先找第一项没做好的事','底两层已好。按口袋卡判断下一招，点「走一组」验证。再点「随机顶层」换局。','都有黄十字了，下一步先检查什么？','黄角朝向','三棱座位',0,'先方向，再位置。每轮先摆位，四招够处理任意合法顶层。']
+};
+const make=(name,moves,why='')=>({name,moves,why,align:0});
+function prepare(k,labSeed){
+ const i=groups.findIndex(g=>g.includes(k));let s=starts[i],r;
+ if(k==='f')r=[make('藏角 · 合体',plans[1].slice(0,3)),make('整对入槽',plans[1].slice(3))];
+ else if(k==='ride')r=[make('木马转一圈',alg('U U U U'))];
+ else if(k==='cut')r=[make('抽掉 U2',alg("R R'"))];
+ else if(k==='lights'){s=undo(starts[3],tc);r=solveTop(s).slice(0,1)}
+ else if(['stairs','zero','two','mix'].includes(k)){
+  s=k==='mix'?labSeed:k==='stairs'?seedStair:k==='zero'?seedZero:seedTwo;
+  r=solveTop(s)
+ }else r=[make(lessons[k][0],plans[i])];
+ return [s,r]
+}
+
+// Source for build-fusion.mjs. A state lists the current sticker normals in DRF, RF order.
+// The encoding and tie-break order are part of pair1. Never renumber stored runs.
+const F2 = (()=>{
+ const faces='FRBL', cn={U:'顶',D:'底',F:'前',R:'右',L:'左',B:'后'}
+ const hue={U:'黄',D:'白',F:'绿',R:'红',B:'蓝',L:'橙'}
+ const colors={U:'#ffda38',D:'#fffefa',F:'#10bc83',R:'#f34e48',B:'#3984f6',L:'#ff8b25'}
+ const perm=s=>s.length?[...s].flatMap(c=>perm(s.replace(c,'')).map(rest=>c+rest)):['']
+ const palettes=perm(faces)
+ // Palette indices are persisted. LBRF means orange / blue / red / green in the
+ // original colour IDs. Change the starting grip, never the old ID mapping.
+ const homeGrip=palettes.indexOf('LBRF')
+ const scheme=n=>Object.fromEntries([...'FRBLUD'].map((f,i)=>[f,(palettes[n]+'UD')[i]]))
+ const paint=(layout,f)=>colors[scheme(layout)[f]]
+ const name=(layout,f)=>hue[scheme(layout)[f]]
+ const at=(s,f)=>s.includes(f)
+ const slotNames=['RF','RB','LB','LF']
+ const slot=s=>slotNames.find(x=>at(s,x[0])&&at(s,x[1]))
+ const place=s=>s.length===2&&at(s,'D')?cn[s.replace('D','')]+'下':(slot(s)||s.replace('U','')).split('').map(f=>cn[f]).join('')+(at(s,'U')?'上':at(s,'D')?'下':'中')
+ const both=s=>[s.slice(0,3),s.slice(3)]
+ const solved='DRFRF', top=['U',"U'",'U2']
+ const turnMap={}
+ for(const face of 'UDFRBL')for(const m of [face,face+"'",face+'2']){
+  const {i,t}=turn(m)
+  turnMap[m]=Object.fromEntries(Object.entries(vec).map(([f,v])=>[f,dir(rot(v,i,t).map(Math.round))]))
+ }
+ function advance(k,m){
+  const face=m[0],map=turnMap[m]
+  return both(k).map(piece=>at(piece,face)?[...piece].map(x=>map[x]).join(''):piece).join('')
+ }
+ const run=(k,ms)=>ms.reduce(advance,k)
+ const reverse=ms=>ms.slice().reverse().map(inv)
+ const triggers=[['R',"F'"],["R'",'B'],['L',"B'"],["L'",'F']].map(openers=>openers.flatMap(a=>top.map(b=>[a,b,inv(a)])))
+ // Search backwards using only right-front open / top / close and top setups.
+ // Every complete trigger fixes the cross and all three other slots pointwise.
+ const actions=[...top.map(x=>[x]),...triggers[0]]
+ const paths=new Map([[solved,[]]])
+ const queue=[solved]
+ for(let i=0;i<queue.length;i++){
+  const k=queue[i],old=paths.get(k)
+  for(const ms of actions){
+   const prev=run(k,reverse(ms)),cost=old.flat().length+ms.length
+   if(paths.has(prev)&&paths.get(prev).flat().length<=cost)continue
+   paths.set(prev,[ms,...old]);queue.push(prev)
+  }
+ }
+ const orientations=p=>{
+  const seen=new Set([p])
+  for(const s of seen)for(const m of s)seen.add([...s].map(x=>turnMap[m][x]).join(''))
+  return [...seen].filter(x=>p.length===3||!at(x,'D')).sort()
+ }
+ const corners=orientations('DRF'),edges=orientations('RF')
+ const keys=corners.flatMap(c=>edges.map(e=>c+e))
+ const bad=k=>[...new Set(both(k).filter(x=>!at(x,'U')&&slot(x)!=='RF').map(slot))]
+ function extract(k){
+  const steps=[]
+  while(bad(k).length){
+   const target=bad(k)[0],inside=both(k).map(x=>!at(x,'U')&&slot(x)===target)
+   const ms=triggers[slotNames.indexOf(target)].find(ms=>{
+    const next=run(k,ms)
+    return both(next).every((x,j)=>!inside[j]&&!at(both(k)[j],'U')||at(x,'U'))
+   })
+   if(!ms)throw Error('不能提取 '+k)
+   steps.push({kind:'取出'+place('D'+target).slice(0,2)+'槽的'+(inside.every(Boolean)?'两块':inside[0]?'角':'棱'),ms})
+   k=run(k,ms)
+  }
+  return {k,steps}
+ }
+ function setup(k){
+  const [c,e]=both(k)
+  if(!at(c,'U')&&!at(e,'U'))return []
+  return [[],...top.map(m=>[m])].find(ms=>{
+   const [a,b]=both(run(k,ms))
+   return at(c,'U')?slot(a)==='RF':at(b,'F')
+  })
+ }
+ const groups=['白朝上','顶同色','顶异色','角在槽','棱在槽','都在槽','已归位']
+ const onTop=(x,identity)=>identity[x.indexOf('U')]
+ function family(k){
+  const [c,e]=both(k)
+  if(!at(c,'U'))return at(e,'U')?3:k===solved?6:5
+  if(!at(e,'U'))return 4
+  return c[0]==='U'?0:onTop(c,'DRF')===onTop(e,'RF')?1:2
+ }
+ function relation(k){
+  const [c,e]=both(k)
+  if(![...e].every(f=>at(c,f)))return '分离'
+  return c.slice(1)===e?'已成对':'邻接错连'
+ }
+ const standards=keys.filter(k=>!bad(k).length&&!setup(k).length).sort((x,y)=>family(x)-family(y))
+ const code=k=>k===solved?'✓':String(standards.indexOf(k)+1).padStart(2,'0')
+ function describe(k,n=homeGrip){
+  const [c,e]=both(k),g=family(k)
+  const corner=place(c)+'角 · 白朝'+cn[c[0]],edge=place(e)+'棱 · '+name(n,'F')+'朝'+cn[e[1]]
+  const compare=g<3?'朝上的两贴分别是'+name(n,onTop(c,'DRF'))+'、'+name(n,onTop(e,'RF'))+'。':''
+  const clue=[
+   '白在顶，别按同色法。看棱朝上的是哪一色，再看它靠哪边。',
+   relation(k)==='已成对'?'再看外侧也同色，两块已配好，可以一起送进去。':'同色还不够，侧贴也得在同一面相连。先看它们隔多远。',
+   '看白贴朝前还是朝右。即使挨着，两个朝上的颜色不同就不能整对插。',
+   (c[0]==='D'?'角已摆正。':'角扭了，白贴还没朝底。')+'再看顶棱哪色朝上。',
+   (e==='RF'?'棱已摆正。':'棱翻了，侧色与中心相反。')+'再看白角朝哪一面。',
+   (c[0]==='D'?'角正':'角扭向'+cn[c[0]])+'，'+(e==='RF'?'棱正':'棱翻了')+'。开槽重新组合。',
+   '白贴到底，角棱两侧都对齐中心。保持这对，找下一对。'
+  ][g]
+  return {corner,edge,compare,clue}
+ }
+ const result=k=>{
+  const [c,e]=both(k)
+  return '角在'+place(c)+'，白朝'+cn[c[0]]+'；棱在'+place(e)+'，前色贴朝'+cn[e[1]]+'。'
+ }
+ function solve(input){
+  const {k,steps}=extract(input),pre=setup(k),normal=run(k,pre),body=paths.get(normal)
+  if(pre.length)steps.push({kind:'顶层预摆',ms:pre})
+  const offset=steps.length
+  steps.push(...body.map(ms=>({ms})))
+  let here=input,index=0
+  for(const step of steps){
+   const {ms}=step,after=run(here,ms),end=after===solved
+   const start=relation(here),next=relation(after),inSlot=both(here).some(p=>!at(p,'U'))
+   const opened=both(advance(here,ms[0])),hidden=opened.map((x,i)=>!at(x,'U')&&at(both(here)[i],'U')?['角','棱'][i]:'').join('')
+   step.kind??=end?(start==='已成对'?'整对插入':'合拢入槽'):ms.length===1?'顶层让位':next==='已成对'?'配成一对':inSlot?'打开目标槽':start==='邻接错连'?'拆开错连':hidden?'暂藏'+hidden:'调整朝向'
+   const taking=step.kind.startsWith('取出')
+   step.why=ms.length===1?(step.kind==='顶层预摆'?'只转顶层，让'+(at(both(here)[0],'U')?'白角来到右前上':'目标棱来到前上')+'，和图鉴对齐。':'顶层的块一起走，先对准下一次开口。'):
+    taking?'从错槽把目标带上来，顶层移开后再关门。其他已好的槽会复原。':
+    end?(start==='已成对'?'两块保持相连，开门让它们一起坐上回程。':'利用开门改变两块的相对位置，关回时让两侧各自对准中心。'):
+    (hidden?'先把'+hidden+'带离顶层，让顶层单独换位。':inSlot?'把槽里的块提到顶层，转开再关门。':'用侧层改变两块的相对方向，再转顶层。')+(next==='已成对'?'关门后检查相邻的两面都同色。':'')
+   Object.assign(step,{from:index,to:index+ms.length,before:here,after,result:end?'白朝底，两侧对中心。十字和这对都好了。':result(after)})
+   here=after;index+=ms.length
+  }
+  return {input,normal,pre,offset,steps,moves:steps.flatMap(s=>s.ms),id:code(normal),group:family(normal)}
+ }
+ const cache=new Map()
+ function route(seed){
+  const id=seed%384
+  if(!cache.has(id))cache.set(id,solve(keys[id]))
+  return cache.get(id)
+ }
+ const current=(r,i)=>r.steps.find(s=>s.to>i)
+ const motion=m=>cn[m[0]]+'层'+(m[1]==='2'?'转半圈':m[1]?'逆时针 90°':'顺时针 90°')
+ const formula=ms=>ms.join(' ').replaceAll("'","′")
+ function info(x){
+  if(!Number.isInteger(x.seed)||x.seed<0||x.seed>=24*384||x.answer!==-1||typeof x.focus!=='boolean'||!Number.isInteger(x.view)||x.view<0||x.view>5||!Number.isInteger(x.i)||x.i<0)return null
+  const r=route(x.seed),i=x.i,n=Math.floor(x.seed/384)
+  if(i>r.moves.length)return null
+  const s=current(r,i),phase=s?.kind||'检查归位',m=r.moves[i]
+  const detail={stage:'F',caseId:r.id,family:groups[r.group],phase,step:i,total:r.moves.length,next:m||'',target:name(n,'F')+name(n,'R'),initial:Object.values(describe(r.input,n)).slice(0,2).join('，')}
+  return {where:'F2L '+r.id+' · '+detail.target+' · '+detail.family+' / '+phase+' · 步 '+i+'/'+r.moves.length+(m?' · 下一转 '+formula([m]):''),detail,end:!s,roundEnd:i>0&&r.steps.some(g=>g.to===i)}
+ }
+ return {groups,cn,colors,hue,name,paint,palettes,homeGrip,both,advance,run,keys,corners,edges,standards,solved,slotNames,slot,place,relation,describe,result,route,current,motion,formula,info,bad,reverse,family,code}
+})()
+export const f2l=F2
+export const cubeEngine={home,move,seq,undo,pos,done,score,vec,dir,turn,rot}
+
+
+const topBook={
+ "O": [
+  [
+   "1",
+   "R U2 R2 F R F' U2 R' F R F'"
+  ],
+  [
+   "2",
+   "F R U R' U' F' B U L U' L' B'"
+  ],
+  [
+   "3",
+   "B U L U' L' B' U' F R U R' U' F'"
+  ],
+  [
+   "4",
+   "B U L U' L' B' U F R U R' U' F'"
+  ],
+  [
+   "5",
+   "L' B2 R B R' B L"
+  ],
+  [
+   "6",
+   "L F2 R' F' R F' L'"
+  ],
+  [
+   "7",
+   "L F R' F R F2 L'"
+  ],
+  [
+   "8",
+   "L' B' R B' R' B2 L"
+  ],
+  [
+   "9",
+   "R U R' U' R' F R2 U R' U' F'"
+  ],
+  [
+   "10",
+   "R U R' U R' F R F' R U2 R'"
+  ],
+  [
+   "11",
+   "L F R' F R' D R D' R F2 L'"
+  ],
+  [
+   "12",
+   "R' L R' F' R F' R' F2 R F' R L'"
+  ],
+  [
+   "13",
+   "F U R U' R2 F' R U R U' R'"
+  ],
+  [
+   "14",
+   "R' F R U R' F' R F U' F'"
+  ],
+  [
+   "15",
+   "L' B' L R' U' R U L' B L"
+  ],
+  [
+   "16",
+   "L F L' R U R' U' L F' L'"
+  ],
+  [
+   "17",
+   "R U R' U R' F R F' U2 R' F R F'"
+  ],
+  [
+   "18",
+   "L F R' F R F2 L2 B' R B' R' B2 L"
+  ],
+  [
+   "19",
+   "L' R B R B R' B' L R2 F R F'"
+  ],
+  [
+   "20",
+   "L F R' F' R2 L2 B R B' R' B' R' L"
+  ],
+  [
+   "21",
+   "R U2 R' U' R U R' U' R U' R'"
+  ],
+  [
+   "22",
+   "R U2 R2 U' R2 U' R2 U2 R"
+  ],
+  [
+   "23",
+   "R2 D R' U2 R D' R' U2 R'"
+  ],
+  [
+   "24",
+   "L F R' F' L' F R F'"
+  ],
+  [
+   "25",
+   "F' L F R' F' L' F R"
+  ],
+  [
+   "26",
+   "R U2 R' U' R U' R'"
+  ],
+  [
+   "27",
+   "R U R' U R U2 R'"
+  ],
+  [
+   "28",
+   "L F R' F' L' R U R U' R'"
+  ],
+  [
+   "29",
+   "R U R' U' R U' R' F' U' F R U R'"
+  ],
+  [
+   "30",
+   "F R' F R2 U' R' U' R U R' F2"
+  ],
+  [
+   "31",
+   "R' U' F U R U' R' F' R"
+  ],
+  [
+   "32",
+   "L U F' U' L' U L F L'"
+  ],
+  [
+   "33",
+   "R U R' U' R' F R F'"
+  ],
+  [
+   "34",
+   "R U R2 U' R' F R U R U' F'"
+  ],
+  [
+   "35",
+   "R U2 R2 F R F' R U2 R'"
+  ],
+  [
+   "36",
+   "L' U' L U' L' U L U L F' L' F"
+  ],
+  [
+   "37",
+   "F R' F' R U R U' R'"
+  ],
+  [
+   "38",
+   "R U R' U R U' R' U' R' F R F'"
+  ],
+  [
+   "39",
+   "L F' L' U' L U F U' L'"
+  ],
+  [
+   "40",
+   "R' F R U R' U' F' U R"
+  ],
+  [
+   "41",
+   "R U R' U R U2 R' F R U R' U' F'"
+  ],
+  [
+   "42",
+   "R' U' R U' R' U2 R F R U R' U' F'"
+  ],
+  [
+   "43",
+   "B' U' R' U R B"
+  ],
+  [
+   "44",
+   "B U L U' L' B'"
+  ],
+  [
+   "45",
+   "F R U R' U' F'"
+  ],
+  [
+   "46",
+   "R' U' R' F R F' U R"
+  ],
+  [
+   "47",
+   "R' U' R' F R F' R' F R F' U R"
+  ],
+  [
+   "48",
+   "F R U R' U' R U R' U' F'"
+  ],
+  [
+   "49",
+   "L F' L2 B L2 F L2 B' L"
+  ],
+  [
+   "50",
+   "L' B L2 F' L2 B' L2 F L'"
+  ],
+  [
+   "51",
+   "B U L U' L' U L U' L' B'"
+  ],
+  [
+   "52",
+   "R U R' U R U' B U' B' R'"
+  ],
+  [
+   "53",
+   "L' B' R B' R' B R B' R' B2 L"
+  ],
+  [
+   "54",
+   "L F R' F R F' R' F R F2 L'"
+  ],
+  [
+   "55",
+   "R' F R U R U' R2 F' R2 U' R' U R U R'"
+  ],
+  [
+   "56",
+   "L F L' U R U' R' U R U' R' L F' L'"
+  ],
+  [
+   "57",
+   "R U R' U' R' L F R F' L'"
+  ]
+ ],
+ "P": [
+  [
+   "Ua",
+   "R U' R U R U R U' R' U' R2"
+  ],
+  [
+   "Ub",
+   "R2 U R U R' U' R' U' R' U R'"
+  ],
+  [
+   "H",
+   "R2 L2 D R2 L2 U2 R2 L2 D R2 L2"
+  ],
+  [
+   "Z",
+   "R2 L2 D R2 L2 U R' L F2 R2 L2 B2 R' L U2"
+  ],
+  [
+   "Aa",
+   "R' F R' B2 R F' R' B2 R2"
+  ],
+  [
+   "Ab",
+   "R2 B2 R F R' B2 R F' R"
+  ],
+  [
+   "E",
+   "R B' R' F R B R' F' R B R' F R B' R' F'"
+  ],
+  [
+   "T",
+   "R U R' U' R' F R2 U' R' U' R U R' F'"
+  ],
+  [
+   "F",
+   "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R"
+  ],
+  [
+   "Ja",
+   "R2 D R D' R F2 L' U L F2"
+  ],
+  [
+   "Jb",
+   "R U R' F' R U R' U' R' F R2 U' R'"
+  ],
+  [
+   "Ra",
+   "R U' R' U' R U R D R' U' R D' R' U2 R'"
+  ],
+  [
+   "Rb",
+   "R2 F R U R U' R' F' R U2 R' U2 R"
+  ],
+  [
+   "Y",
+   "F R U' R' U' R U R' F' R U R' U' R' F R F'"
+  ],
+  [
+   "V",
+   "R' U R' U' R D' R' D R' U D' R2 U' R2 D R2"
+  ],
+  [
+   "Na",
+   "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'"
+  ],
+  [
+   "Nb",
+   "R' U R U' R' F' U' F R U R' F R' F' R U' R"
+  ],
+  [
+   "Ga",
+   "R2 U R' U R' U' R U' R2 D U' R' U R D'"
+  ],
+  [
+   "Gb",
+   "R' U' R U D' R2 U R' U R U' R U' R2 D"
+  ],
+  [
+   "Gc",
+   "R2 U' R U' R U R' U R2 D' U R U' R' D"
+  ],
+  [
+   "Gd",
+   "R U R' U' D R2 U' R U' R' U R' U R2 D'"
+  ]
+ ]
+}
+// Middle and bottom colours that weren't entered are always illustrative.
+const CF=(()=>{
+ const {formula,reverse,cn,name}=F2,ring='FRBL',side=i=>ring[(i+4)%4]
+ const cells=Array.from({length:8},(_,i)=>'U'+side(i>>1)+(i%2?'':side((i>>1)+1)))
+ const locate=(q,slot)=>[...slot].every(f=>dot(q.p,vec[f])===1)&&q.id.length===slot.length
+ const yellow=s=>cells.map(loc=>loc.indexOf(dir(s.find(q=>q.f==='U'&&locate(q,loc)).n))).join('')
+ const permutation=s=>cells.map(loc=>ring.indexOf(s.find(q=>locate(q,loc)&&dir(q.n)===loc[1]).f)).join('')
+ const same=(a,b)=>a.length===b.length&&[...a].every(f=>b.includes(f))
+ const sideRows=k=>[0,1,2,3].map(i=>[side(+k[(i*2+6)%8]+1),side(+k[i*2+1]),side(+k[i*2])].join(''))
+ const validO=k=>[0,1].every(i=>[0,2,4,6].reduce((n,x)=>n+Number(k[i+x]),0)%(3-i)===0)
+ const perms=F2.palettes.map(p=>[...p].map(f=>ring.indexOf(f)).join(''))
+ const parity=p=>[...p].reduce((n,x,i)=>n+[...p.slice(i+1)].filter(y=>y<x).length,0)%2
+ const plist=perms.flatMap(c=>perms.filter(e=>parity(e)===parity(c)).map(e=>[...c].map((f,i)=>f+e[i]).join('')))
+ const olist=cells.reduce((list,c)=>list.flatMap(k=>[...c].map((_,j)=>k+j)),['']).filter(validO)
+ const op='00000000',pp='00112233'
+ const groupO=k=>{
+  const es=[1,3,5,7].filter(i=>k[i]==='0')
+  return k===op?'全黄':es.length===4?'黄十字':!es.length?'点型':es[1]-es[0]===4?'直线':'折角'
+ }
+ const groupP=k=>{
+  const rows=sideRows(k)
+  return k===pp?'已好':rows.every(r=>new Set(r).size===1)?'整层对齐':rows.every(r=>r[0]===r[2])?'四组车灯':rows.some(r=>r[0]===r[2])?'一组车灯':'没有车灯'
+ }
+ const group=(stage,k)=>stage==='O'?groupO(k):groupP(k)
+ function clue(stage,k,n){
+  if(stage==='O'){
+   const c=[0,2,4,6].map(i=>cn[cells[i][+k[i]]])
+   return groupO(k)+' · '+c.filter(x=>x==='顶').length+' 个黄角朝上。右前、右后、左后、左前的黄贴依次朝'+c.join('、')+'。'
+  }
+  const rows=sideRows(k)
+  return groupP(k)+'。'+rows.map((r,i)=>cn[side(i)]+[...r].map(f=>name(n,f)).join('')).join(' · ')+'。'
+ }
+ // Lookups are derived by simulating the inverse of each algorithm and its AUFs.
+ const atlas={O:[],P:[]},by={O:new Map(),P:new Map()}
+ function install(stage,id,body){
+  const o=stage==='O',key=o?yellow:permutation
+  const base=undo(home,body)
+  if(score(base)[0]!==4||score(base)[1]!==4||!o&&yellow(base)!==op)throw Error('无效公式 '+stage+id)
+  const k=key(base)
+  if(by[stage].has(k))throw Error('重复公式 '+stage+id)
+  atlas[stage].push(k)
+  const add=(pre,post)=>{
+   const q=key(undo(undo(undo(home,post),body),pre))
+   if(!by[stage].has(q))by[stage].set(q,{id,k,pre,body,post})
+  }
+  for(const pre of U)for(const post of o?[[]]:U)add(pre,post)
+ }
+ install('O','✓',[]);install('P','✓',[])
+ for(const [stage,entries] of Object.entries(topBook))for(const [id,s] of entries)install(stage,id,alg(s))
+ const edgeSlots=['UF','UR','UB','UL','FR','RB','BL','LF','DF','DR','DB','DL']
+ const edges=edgeSlots.flatMap(x=>[x,x[1]+x[0]])
+ const pack=t=>t.reduce((a,x)=>a*24+x,0)
+ const unpack=id=>[13824,576,24,1].map(n=>Math.floor(id/n)%24)
+ const ready=pack([16,18,20,22]),limit=24**4
+ const moves=[...'URFLBD'].flatMap(f=>[f,f+"'",f+'2'])
+ const trans=moves.map(m=>edges.map(x=>edges.indexOf(F2.advance('DRF'+x,m).slice(3))))
+ let bfs
+ function buildCross(){
+  if(bfs)return bfs
+  const table=new Uint8Array(limit),q=new Int32Array(190080)
+  table[ready]=255;q[0]=ready
+  let count=1
+  for(let i=0;i<count;i++){
+   const [a,b,c,d]=unpack(q[i])
+   for(let j=0;j<18;j++){
+    const t=trans[j],next=((t[a]*24+t[b])*24+t[c])*24+t[d]
+    if(!table[next]){table[next]=moves.indexOf(inv(moves[j]))+1;q[count++]=next}
+   }
+  }
+  if(count!==190080)throw Error('白棱状态数不符')
+  return bfs=table
+ }
+ const crossId=s=>pack([...ring].map(f=>edges.indexOf(pos(s,'D'+f))))
+ const crossNext=(id,j)=>pack(unpack(id).map(x=>trans[j][x]))
+ function solveC(id,n){
+  if(new Set(unpack(id).map(x=>x>>1)).size!==4)throw Error('白棱位置重复')
+  const table=buildCross(),steps=[]
+  while(id!==ready){
+   const j=table[id]-1,m=moves[j],next=crossNext(id,j)
+   const a=unpack(id),b=unpack(next)
+   const labels=test=>b.map((x,i)=>test(x,i)?'白'+name(n,ring[i]):'').filter(Boolean).join('、')
+   const lock=labels((x,i)=>x!==a[i]&&x===16+i*2),change=labels((x,i)=>x!==a[i])
+   const count=b.filter((x,i)=>x===16+i*2).length
+   const i=b.findIndex((x,i)=>x!==a[i]&&(lock?x===16+i*2:true))
+   const loc=x=>edges[x].includes('D')?cn[edges[x].replace('D','')]+'下':F2.place(edges[x])
+   steps.push({kind:lock?'对准 '+lock:'给白棱让路',ms:[m],why:(lock?'让侧色碰到自己的中心。':'暂时借位，优先给下一条白棱留出通道。')+'看白'+name(n,ring[i])+'从'+loc(a[i])+'到'+loc(b[i])+'，白朝'+cn[edges[b[i]][0]]+'。',result:'这步带动 '+change+'，已对好 '+count+' / 4 条。'})
+   id=next
+  }
+  return steps
+ }
+ const limits={C:limit,F:384,O:216,P:288},kinds={C:'cross1',F:'pair1',O:'oll1',P:'pll1'}
+ const stageOf=k=>Object.keys(kinds).find(x=>kinds[x]===k)
+ function encode(stage,n,id,easy=false){
+  return {k:kinds[stage],seed:(n+(easy&&'OP'.includes(stage)?24:0))*limits[stage]+id,i:0,view:0,focus:true,answer:-1}
+ }
+ function decode(x){
+  const stage=stageOf(x.k),l=limits[stage],id=x.seed%l,n=Math.floor(x.seed/l)%24,easy=x.seed>=24*l
+  return {stage,id,n,easy}
+ }
+ function topRoute(stage,id,easy,n){
+  const o=stage==='O',input=(o?olist:plist)[id],entry=by[stage].get(input)
+  const {pre,post,body,k}=entry,steps=[]
+  if(easy){
+   const board=undo(home,[...pre,...body,...post])
+   for(const r of solveTop(board)){
+    if(o&& !['爬楼梯','金柱小鱼'].includes(r.name))break
+    if(r.align)steps.push({kind:'顶层预摆',ms:r.moves.slice(0,r.align),why:r.why})
+    steps.push({kind:r.name,ms:r.moves.slice(r.align),why:r.why||'把角的两侧对准中心。'})
+   }
+  }else{
+   if(pre.length)steps.push({kind:'顶层预摆',ms:pre,why:'只转顶层，让'+(o?'黄贴朝向':'同色关系')+'与标准图一致。'})
+   if(body.length)steps.push({kind:o?'翻黄 · '+entry.id:'换位 · '+entry.id,ms:body,why:o?'按这一整组翻正顶块。中途允许底层打开，组尾再核对两层。':'整组交换顶层的位置。先让四排各自同色，最后再与中心对齐。'})
+   if(post.length)steps.push({kind:'最后对齐',ms:post,why:'四个侧面已各自同色，把顶层转到同色中心上方。'})
+  }
+  const ms=steps.flatMap(t=>t.ms)
+  let s=undo(home,ms)
+  for(const step of steps){
+   s=seq(s,step.ms)
+   step.result=o?'黄贴朝上 '+score(s)[2]+' / 9 · '+groupO(yellow(s))+'。底两层复原。':groupP(permutation(s))+' · '+score(s)[3]+' / 8 块对准中心。'
+  }
+  return {input,normal:k,group:group(stage,input),id:entry.id==='✓'&&input!==pp&&!o?'AUF':entry.id,steps}
+ }
+ const recent=new Map()
+ function plan(x){
+  const {stage,id,n,easy}=decode(x)
+  if(stage==='F')return F2.route(id)
+  const cacheKey=x.k+':'+x.seed
+  if(recent.has(cacheKey))return recent.get(cacheKey)
+  const r=stage==='C'?{id:String(id),group:'白十字',steps:solveC(id,n)}:topRoute(stage,id,easy,n)
+  let j=0
+  for(const step of r.steps){step.from=j;j+=step.ms.length;step.to=j}
+  r.moves=r.steps.flatMap(g=>g.ms)
+  if(recent.size>=96)recent.delete(recent.keys().next().value)
+  recent.set(cacheKey,r)
+  return r
+ }
+ function info(x){
+  const {stage,id,easy,n}=decode(x)
+  if(stage==='F')return F2.info(x)
+  if(!stage||!Number.isSafeInteger(x.seed)||x.seed<0||x.seed>=limits[stage]*(stage==='C'?24:48)||x.answer!==-1||typeof x.focus!=='boolean'||!Number.isInteger(x.view)||x.view<0||x.view>5||!Number.isInteger(x.i)||x.i<0)return null
+  if(stage==='C'&&new Set(unpack(id).map(t=>t>>1)).size!==4)return null
+  const r=plan(x),i=x.i,s=F2.current(r,i),m=r.moves[i]
+  if(i>r.moves.length)return null
+  const phase=s?.kind||'检查归位',mode=easy?'分组':'实操',detail={caseId:r.id,family:r.group,phase,step:i,total:r.moves.length,next:m||'',mode,front:name(n,'F')}
+  detail.stage=stage
+  return {where:({C:'十字',O:'OLL',P:'PLL'})[stage]+' '+r.id+' · '+mode+' · '+r.group+' / '+phase+' · 步 '+i+'/'+r.moves.length+(m?' · 下一转 '+formula([m]):''),detail,end:!s,roundEnd:i>0&&r.steps.some(t=>t.to===i)}
+ }
+ return {cells,side,sideRows,yellow,permutation,group,clue,op,pp,atlas,by,olist,plist,pack,unpack,edges,edgeSlots,ready,limit,crossId,crossNext,buildCross,trans,moves,plan,encode,decode,stageOf,info,same}
+})()
+export const cfop=CF
+
+
+// Face indices are spatial directions, never palette IDs. Front, right, back,
+// left are viewed with yellow up. On U the near edge faces F, on D it faces B.
+export const cubeMap=(()=>{
+ const faces='FRBLUD',ring='FRBL'
+ const axes={F:'RU',R:'BU',B:'LU',L:'FU',U:'RB',D:'RF'}
+ const slots=['URF','UFL','ULB','UBR','DFR','DLF','DBL','DRB',
+              'UF','UR','UB','UL','DF','DR','DB','DL','FR','FL','BR','BL']
+ const index=(p,f)=>{
+  const [right,up]=axes[f]
+  return faces.indexOf(f)*9+4+dot(p,vec[right])-3*dot(p,vec[up])
+ }
+ const blocks=slots.map(slot=>{
+  const p=[...slot].map(f=>vec[f]).reduce(add)
+  return {slot,p,ix:[...slot].map(f=>index(p,f))}
+ })
+ const blank=()=>Array.from({length:54},(_,i)=>i%9===4?faces[i/9|0]:'?')
+ function read(s){
+  const a=blank()
+  for(const q of s)a[index(q.p,dir(q.n))]=q.f
+  return a
+ }
+ const parity=a=>a.reduce((n,x,i)=>n+a.slice(i+1).filter(y=>y<x).length,0)%2
+ function check(a){
+  const count=Object.fromEntries([...faces].map(f=>[f,a.filter(c=>c===f).length]))
+  const left=a.filter(c=>c==='?').length
+  const error=(msg,bad=[])=>({msg,left,bad,count})
+  if(a.length!==54||a.some((c,i)=>!faces.includes(c)&&c!=='?'||i%9===4&&c!==faces[i/9|0]))return error('中心位置不对，请重新选面。')
+  const excess=faces.split('').find(f=>count[f]>9)
+  if(excess)return {...error('同一种颜色超过 9 格。请检查标出的格子。',a.flatMap((v,i)=>v===excess&&i%9!==4?[i]:[])),excess}
+  const seen=new Map(),to=new Map(),perm=[],twists=[0,0]
+  for(const {slot,ix,p} of blocks){
+   const str=ix.map(i=>a[i]).join(''),known=str.replaceAll('?','')
+   const desc=[...slot].map(f=>F2.cn[f]).join('')+(slot.length===3?'角':'棱')
+   if(!slots.some(x=>x.length===slot.length&&[...known].every(f=>x.includes(f)))||new Set(known).size!==known.length)
+    return error(desc+'的颜色不能在同一块上，检查这块的各面。',ix)
+   if(str.includes('?'))continue
+   const id=slots.findIndex(x=>CF.same(x,str)),orig=slots[id]
+   if(seen.has(id))return error('有两块颜色重复，检查'+desc+'和另一处标记。',[...seen.get(id),...ix])
+   if(str.length===3&&!(orig+orig).includes(str))return error(desc+'的三色顺序反了，检查左右和拿法。',ix)
+   perm.push(id);seen.set(id,ix)
+   twists[+(str.length===2)]+=str.indexOf(orig[0])
+   for(const f of str)to.set(id+f,{p,n:vec[slot[str.indexOf(f)]]})
+  }
+  if(left)return {count,left,bad:[]}
+  if(twists[0]%3)return error('角的朝向对不上，请检查八个角，尤其是顶面和底面的拿法。')
+  if(twists[1]%2)return error('有棱的朝向对不上，请核对每条边的中间格。')
+  if(parity(perm.slice(0,8))!==parity(perm.slice(8)))return error('角和棱的位置对不上，请核对相似的两块及各面的方向。')
+  const state=home.map(q=>q.id.length===1?q:{...q,...to.get(slots.findIndex(x=>CF.same(x,q.id))+q.f)})
+  return {count,left,bad:[],state}
+ }
+ // Rotate the entire reference frame (including sticker identities) for the
+ // next target slot. The original solver and version-1 seeds stay unchanged.
+ function yaw(s,n,k){
+  if(!k)return {s,n}
+  const rename=f=>ring.includes(f)?CF.side(ring.indexOf(f)-k):f
+  const p=F2.palettes[n],layout=F2.palettes.indexOf(p.slice(k)+p.slice(0,k))
+  const rotate=v=>rot(v,1,-k*Math.PI/2).map(Math.round)
+  // pos() reads normals in the original home sticker order, even after a yaw.
+  const body=new Map()
+  for(const q of s){
+   const id=ids.find(id=>CF.same(id,[...q.id].map(rename).join('')))
+   body.set(id+rename(q.f),{p:rotate(q.p),n:rotate(q.n)})
+  }
+  return {n:layout,s:home.map(q=>({...q,...body.get(q.id+q.f)}))}
+ }
+ function options(s,n){
+  const [white,pairs,yellowCount,placed]=score(s)
+  if(white<4)return [{stage:'C',id:CF.crossId(s),n,s}]
+  if(pairs<4){
+   const todo=[]
+   for(let k=0;k<4;k++){
+    const next=yaw(s,n,k),key=pos(next.s,'DRF')+pos(next.s,'RF')
+    if(key!==F2.solved)todo.push({...next,stage:'F',id:F2.keys.indexOf(key)})
+   }
+   return todo
+  }
+  if(yellowCount!==9)return [{stage:'O',id:CF.olist.indexOf(CF.yellow(s)),n,s}]
+  if(placed!==8)return [{stage:'P',id:CF.plist.indexOf(CF.permutation(s)),n,s}]
+  return []
+ }
+ return {faces,axes,blank,index,read,check,options,yaw}
+})()
+
+
+function randomBoard(seed){
+ let n=seed
+ return shuffle(()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296})
+}
+export function point(x){
+ if(CF.stageOf(x?.k))return CF.info(x)
+ if(!x||typeof x.k!=='string'||!Object.hasOwn(lessons,x.k)||![x.i,x.view,x.answer,x.seed].every(Number.isInteger)||x.seed<0||x.seed>4294967295||x.k!=='mix'&&x.seed!==0||x.view<0||x.view>3||x.answer< -1||x.answer>1||typeof x.focus!=='boolean')return null
+ const [s,rounds]=prepare(x.k,x.k==='mix'?randomBoard(x.seed):undefined)
+ const moves=rounds.flatMap(r=>r.moves)
+ if(!moves.length||x.i<0||x.i>moves.length)return null
+ let j=0,n=x.i
+ while(j+1<rounds.length&&n>=rounds[j].moves.length)n-=rounds[j++].moves.length
+ const a=lessons[x.k],level=groups.findIndex(g=>g.includes(x.k))
+ return {where:navNames[level]+' · '+a[0]+' / '+rounds[j].name+' · 步 '+x.i+'/'+moves.length+' · '+(moves[x.i]?'下一转 '+moves[x.i]:'已到终点'),answer:x.answer<0?'':a[x.answer+4],question:a[3],end:x.i===moves.length,roundEnd:!!x.i&&(n===0||x.i===moves.length)}
+}
+function mountBase(root,initial,save,ask){
+ root.innerHTML="<style>\n*{box-sizing:border-box}:host{display:block;margin:0;background:#f5f4ec;color:#142e3b;font:16px/1.6 \"Microsoft YaHei\",\"PingFang SC\",sans-serif;--ink:#142e3b;--mint:#b2f1cd;--line:#ccd7d3;--green:#087563}\nmain{margin:auto;width:min(1110px,94%);padding:24px 0 48px}\nheader,.line,.tools,.nav,button,.meter,.controls,.answers,.trail{display:flex;align-items:center;gap:10px}\nheader,.line,.tools{justify-content:space-between}\nheader{font-weight:900;font-size:18px}\n.logo{display:inline-grid;grid-template-columns:repeat(2,10px);gap:3px;transform:rotate(-9deg);margin-right:9px;vertical-align:middle}\n.logo i{height:10px;background:#159d82;border-radius:2px}.logo i:first-child{background:#ff794b}.logo i:last-child{background:var(--ink)}\nsmall,.mono{font:700 13px/1.6 Consolas,monospace;letter-spacing:.05em}\nh1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,42px);letter-spacing:-.04em;line-height:1.28;margin:20px 0 6px}\nem{font-style:normal;color:var(--green)}.intro{color:#47616a}\nbutton{cursor:pointer;justify-content:center;color:inherit;font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:#fffef9;border-radius:12px;padding:9px 14px;min-height:42px;touch-action:manipulation}\nbutton:focus-visible{outline:3px solid #ff895a;outline-offset:2px}\nbutton:disabled{cursor:default;opacity:.4}button:active:not(:disabled){transform:translateY(1px)}\n@media(hover:hover){button:not(:disabled):hover{box-shadow:0 0 0 2px #28ac90}}\n.nav{margin:22px 0 16px}.nav button{flex:1;justify-content:flex-start;gap:14px;font-size:17px;padding:12px 16px}\n.nav b{font:900 14px Consolas,monospace;color:var(--green)}.nav span{margin-left:auto;font:700 13px monospace;color:#526975}\n.nav .active,.primary{background:var(--ink);color:white;border-color:var(--ink)}.active b,.active span{color:var(--mint)}\n.board{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start}\n.panel,.lab{border-radius:22px;border:1px solid var(--line);background:#fffef9;overflow:hidden;min-width:0}\n.stage{background-color:#def1e9;background-image:radial-gradient(#aecfc3 .8px,transparent .9px);background-size:16px 16px;position:relative}\n.tools{padding:14px 18px 0;gap:4px}.tools button{border-radius:24px;font-size:13px;min-height:36px;padding:5px 12px}\n#track{font-weight:bold;font-size:14px;display:flex;align-items:center;gap:7px}\n.pin{border:3px solid white;border-radius:50%;width:15px;height:15px;background:var(--ink);box-shadow:0 0 0 1px var(--ink)}\nsvg{display:block;width:100%;height:296px;overflow:visible}\n.meter{gap:1px;background:#36605e}.meter div{flex:1;padding:10px 0;text-align:center;font-size:13px;color:#eff8f5;background:#193b44}\n.meter .now{background:var(--mint);color:#103d39}.meter strong{font:800 18px monospace;margin-left:7px}\n.player{padding:16px 20px}.controls{margin-top:12px;gap:8px}.controls button{padding:9px 11px}.controls .primary{flex:1;background:#126b60;border-color:#126b60}\n#cue{font-size:15px;font-weight:bold;min-height:48px}\n#progress{font-size:13px;color:var(--green)}\n.lesson{padding:25px}.kicker{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--green)}\nh2{font-size:27px;line-height:1.35;margin:6px 0 10px}.lesson p{font-size:15px;color:#415961}\n.quiz{background:#f4f2e9;padding:14px;margin:18px 0;border-radius:14px}.quiz strong{font-size:15px}.answers{gap:7px;margin:10px 0;flex-wrap:wrap}.answers button{flex:1;padding:8px;white-space:nowrap}.yes{background:var(--mint);border-color:#66b89d}.no{background:#ffe4d7;border-color:#ed915f}\n#feedback{font-size:14px;min-height:45px}\n.trail{gap:5px;flex-wrap:wrap;margin:10px 0}.trail button{font:700 16px monospace;min-height:36px;padding:5px;width:35px;border-radius:8px}\n.trail .past{background:#d8f3e9}.trail .current{background:#ff966b;border-color:#eb865b}\n#notation{font-size:13px}.line h3{font-size:16px}.line small{color:#57716f}\n#link{margin-top:16px;border-top:1px dashed #b6c9c6;padding-top:14px;color:#0b7060;font-weight:bold}\n.lab{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin-top:16px;padding:18px 24px;background:#ffebce;border-color:#edcea5}\n.lab p{font-size:14px;margin-top:4px}.lab button{border-color:#e6bd89}\ndetails{margin:18px 4px;font-size:14px}summary{cursor:pointer;font-weight:bold}details p{max-width:760px;margin-top:9px}\n@media(max-width:900px){.board{grid-template-columns:1fr}.nav button{gap:4px;flex-direction:column;padding:8px 2px}.nav span{display:none}main{max-width:620px}}\n@media(max-width:600px){\nmain{width:calc(100% - 24px);padding:13px 0 24px}header{font-size:15px}small{font-size:11px}h1{margin:12px 0 5px;font-size:clamp(21px,6.4vw,29px)}.intro{font-size:13px}\n.nav{margin:12px 0 10px;gap:5px}.nav button{font-size:14px;line-height:1.4;gap:2px}.nav b{font-size:11px}\n.board{gap:10px}.panel{border-radius:17px}.tools{padding:10px 12px 0}.tools button{font-size:12px}.meter div{font-size:12px;padding:8px 0}.meter strong{margin-left:4px;font-size:14px}\nsvg{height:225px}.player{padding:12px}.controls{gap:5px;margin-top:8px}.controls button{font-size:13px;padding:7px 9px}#cue{font-size:14px;min-height:45px}\n.lesson{padding:17px}h2{font-size:22px}.lesson p{font-size:14px}.quiz{margin:12px 0;padding:11px}.lab{grid-template-columns:1fr;padding:15px}.trail button{min-height:40px;width:40px}\n}.tools button,.controls button{white-space:nowrap}\n#compare{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:14px;font-size:14px;font-weight:bold}#flip{white-space:nowrap;background:#dcf4ec;border:0}#radar{text-align:center;font-size:13px;font-weight:bold;padding-bottom:9px}#radar span{display:inline-block;background:#ffffffbd;border-radius:12px;padding:2px 9px}#radar i{display:inline-block;width:11px;height:11px;margin:0 4px 0 7px;border-radius:50%;vertical-align:0;border:1px solid #132d3960}#radar i:first-child{margin-left:0}\n@media(max-width:420px){h1{font-size:6.05vw}}\nmain{padding:16px 0 22px}h1{font-size:32px;margin:9px 0 4px}.intro{font-size:14px}.nav{margin:14px 0 10px}.nav button{padding:10px 13px;font-size:16px;gap:9px}\n#card{background:#ffe6bb;border-color:#f4bd79;min-height:37px;padding:6px 12px}\n#tabs{display:flex;gap:6px;margin-bottom:10px}#tabs button{border-radius:30px;padding:5px 15px;min-height:35px;font-size:14px}\n#tabs .active,#focus.on{background:#b8f1d5;color:#085441;border-color:#5dbc98}\n.tools{padding:12px 14px 0;justify-content:flex-start;gap:7px}#track{margin-right:auto}\nsvg{height:265px;overflow:hidden}.player{padding:12px 15px}.controls{margin-top:7px;gap:6px}.controls button{padding:7px 10px}#chunk{background:#ffdea0;border-color:#edbc68}\n#cue{margin-top:4px}#radar span{border:1px solid #add6c4}.lesson{padding:20px 22px}\n.quiz{margin:12px 0}.answers{margin:7px 0}#feedback{min-height:42px}\n#compare{border-top:1px dashed #aec8c0;padding-top:12px}\n#guide{font-size:14px;color:#176858;font-weight:bold}#trail{margin:8px 0;gap:5px}\n#trail button{font-size:14px;min-height:33px;width:33px}\n#trail .aligned{border:2px dashed #ba7823}\ndialog{padding:20px;border:1px solid var(--line);border-radius:21px;background:#fffef9;width:min(94%,540px);max-height:92dvh;color:inherit}\ndialog::backdrop{background:#112e40aa}dialog header{position:sticky;top:-20px;background:#fffef9;padding:5px 0}dialog p{font-size:14px}\narticle{padding:10px 0;border-top:1px dashed var(--line);margin-top:7px}code{display:block;font:700 16px/1.6 Consolas,monospace;color:#076a59;word-spacing:2px}\n#setup{overflow-wrap:anywhere;font-family:monospace;font-size:15px}\ndetails{margin:10px 0 0}\n@media(max-width:900px){.nav button{padding:6px 1px;gap:1px;font-size:14px}.nav{gap:5px}#tabs{gap:4px}#tabs button{padding:4px 10px;font-size:13px}.board{gap:9px}}\n@media(max-width:600px){\nmain{padding:10px 0 18px}h1{font-size:5.9vw;margin:6px 0 2px}.intro{font-size:12px}\n.nav{margin:9px 0 7px}.nav b{font-size:11px}.nav button{font-size:13px}.tools{padding:8px 9px 0;gap:4px}.tools button{padding:5px 9px;min-height:34px}#track{font-size:13px}#card{font-size:12px;min-height:33px}\n#tabs{margin-bottom:7px}#tabs button{flex:1;white-space:nowrap;font-size:12px;padding:4px}\nsvg{height:211px}#radar{padding-bottom:6px;font-size:12px}.player{padding:9px 10px}\n#cue{font-size:14px;min-height:46px;margin-top:2px}#progress,#motion{font-size:12px}\n.controls{gap:4px}.controls button{font-size:13px;min-height:40px;padding:6px 8px}\n.lesson{padding:14px}h2{font-size:20px;margin:4px 0 6px}.quiz{padding:11px;margin:10px 0}\n#trail button{min-height:36px;width:34px}#feedback{min-height:0}dialog{padding:14px}dialog header{top:-14px}\n}\n@media(max-width:365px){.controls button{padding:5px;font-size:12px}#track{font-size:12px}.meter strong{font-size:12px}.nav button{font-size:12px}}\n</style>\n<main>\n<header><div><span class=\"logo\"><i></i><i></i><i></i><i></i></span>魔方拆招局</div><button id=\"card\">实战 4 招 · 口袋卡 ↗</button></header>\n<h1>每关多做一件事，<em>守住上一关。</em></h1>\n<p class=\"intro\">先搭底座，再装搭档。顶层先翻黄，再换座。</p>\n<nav id=\"nav\" class=\"nav\"></nav><div id=\"tabs\"></div>\n<div class=\"board\">\n<section class=\"panel\">\n<div class=\"stage\"><div class=\"tools\"><span id=\"track\"></span><button id=\"focus\" aria-label=\"切换灰显聚焦和全彩\"></button><button id=\"view\" aria-label=\"切换四个视角\"></button></div>\n<svg id=\"cube\" viewBox=\"-192 -176 384 352\" role=\"img\" aria-label=\"真实魔方，黑点标出追踪块\"></svg><div id=\"radar\"></div></div>\n<div class=\"meter\" id=\"meter\"></div>\n<div class=\"player\">\n<div class=\"line\"><span class=\"mono\" id=\"progress\"></span><small id=\"motion\"></small></div>\n<div id=\"cue\" aria-live=\"polite\"></div>\n<div class=\"controls\"><button id=\"reset\">重来</button><button id=\"prev\" aria-label=\"上一步\">退步</button><button id=\"play\"></button><button id=\"chunk\"></button><button class=\"primary\" id=\"next\"></button></div>\n</div></section>\n<section class=\"panel lesson\">\n<div id=\"topic\" class=\"kicker\"></div><h2 id=\"title\"></h2><p id=\"why\"></p>\n<div class=\"quiz\"><strong id=\"question\"></strong><div id=\"answers\" class=\"answers\"></div><p id=\"feedback\" aria-live=\"polite\"></p></div>\n<div class=\"line\"><h3 id=\"section\"></h3><small>点符号跳步</small></div>\n<div id=\"trail\" class=\"trail\"></div><p id=\"guide\"></p>\n<div id=\"compare\"><span id=\"diff\"></span><button id=\"flip\"></button></div>\n<details id=\"help\"><summary>怎么看符号？如何摆出本局？</summary>\n<p>黄顶、白底、橙前、蓝右。换视角只移动眼睛。U 顶，R 右，F 前。正对该面看，字母顺时针转 90°，′ 逆时针，2 半圈。虚线框是对齐动作。</p>\n<p>从复原态按下面顺序转，得到本局起点。</p><p id=\"setup\"></p>\n<p>点亮地基与目标，灰色只隐藏颜色。四项含灰块，依次统计归位白棱、入槽的角棱对、朝上的黄色（含中心）、完全归位的顶层块（不含中心）。首尾统计整局转过和最终改变位置或朝向的块。</p></details>\n</section></div></main>\n<dialog id=\"pocket\"><header>顶层通关 · 4 招口袋卡<button id=\"close\">关闭 ×</button></header>\n<p>先拼好白十字和四对搭档。保持黄顶，先用 U、U′ 或 U2 摆位。每做完一遍，重新看、重新摆。</p>\n<article><b>① 爬楼梯 · 只看黄棱</b><code>F R U R' U' F'</code><p>点随意，拐角放左和后，一字横放。十字齐就停。</p></article>\n<article><b>② 金柱小鱼 · 看左前角的黄贴纸</b><code>R U R' U R U2 R'</code><p>数朝上的黄角。0 个让左前角黄朝左，1 个让它朝上，2 个让它朝前。做完重数，4 个就停。</p></article>\n<article><b>③ 车灯换角 · 看侧面顶排两端</b><code>R U R' U' R' F R2 U' R' U' R U R' F'</code><p>两端同色叫车灯。没有就先做一遍，有一对放左侧再做。四面都有时，转顶层把角对准中心。</p></article>\n<article><b>④ 三棱轮换 · 找整面</b><code>R U' R U R U R U' R' U' R2</code><p>没有整面就先做一次。有整面时，整颗水平转到它朝后，再做一到两次。复原就停。</p></article>\n<p>U 顶 · R 右 · F 前。正对该面，字母顺时针 90°，′ 逆时针，2 转半圈。实验室保持握法，用转顶层再转回代替转整颗。</p></dialog>\n"
+ let seed=0,quiet=true,last=''
+ function snapshot(){return {k:key,i:index,view,focus:focusMode,answer,seed:key==='mix'?seed:0}}
+ function report(op='move'){
+  if(quiet)return
+  const x=snapshot(),sig=JSON.stringify(x)
+  if(op!=='move'||sig!==last)save(op,x)
+  last=sig
+ }
+const $=id=>root.getElementById(id);
+const colors={U:'#ffda38',D:'#fffefa',R:'#3984f6',F:'#ff8b25',B:'#f34e48',L:'#10bc83'};
+let key,level,s0,rounds,moves,index=0,view=0,focusMode=true,frame=0,timer=0,playing=false,until=0,answer=-1,labSeed;
+const cues={
+ c:['白朝上，橙朝左。先让橙贴纸和橙中心打个照面。','橙对橙了。把前层翻半圈，送白色到底下。','白十字齐了！换到底部视角，检查四条白臂。'],
+ f:['两块都在顶层，隔得很远。R 把右后角藏到底下。','角躲在右后下方。白十字少一臂，顶层只带着棱跑。','棱到了后方。反转右层，角会升到它旁边。','合体！两块顶上都橙，背后都蓝。白十字也回来了。','整对转到前排。看金框，接下来一起进槽。','右门开，十字暂借一臂。','搭档坐上右层。关门，两块一起下去。','搭档 4/4！下一关盯着刚装好的这一根金柱。'],
+ ride:['两块都在顶层。转一下，猜谁跑得快？','一起走了四分之一圈，间距没变。','半圈了，两块还是分开。','再转一步就会回到原点。','整圈跑完，谁也没追上谁。'],
+ cut:['右层开门。和完整路线比较，这次不转顶层。','角已经藏好。跳过 U2，直接关门。','白十字回来了，角棱还分开。整组净变化为零。'],
+ o:['先找金框里的白橙蓝角和橙蓝棱。这两块一起离开右前槽，最后还要一起回来。','金柱到了顶层，向左送出右门。','柱子已离开右层。先关门，收回白臂。','白橙蓝角在左前上，橙蓝棱在前上。一起盯住它们，转 U，把它们送到左边。','金柱在左后。换背面视角看看，它还连在一起。','再开右门。现在让金柱绕半圈，搭上回程车。','金柱回到右前上方。最后一次关门。','柱子回家！黄面 9/9，顶层却只对了 5/8。'],
+ p:['黄蓝棱在前面，目标是右边。记住背后的红面。','打开右层。黄面会暂时拆开。','黄蓝棱来到右边，准备离开顶层。','黄蓝棱到了右后。','顶层让位，黄蓝棱等着。','黄蓝棱到了底部。','黄蓝棱不动，顶层先换位。','黄蓝棱又到了前面。','顶层反转，准备收回借出的块。','黄蓝棱回到底部。','最后转右层半圈，把它翻上去。','三条棱换好座位。四项全满，整颗复原！']
+};
+function state(){return seq(s0,moves.slice(0,index))}
+function segment(){
+ let offset=0;
+ for(let j=0;j<rounds.length;j++){
+  const r=rounds[j],end=offset+r.moves.length;
+  if(index<end||j===rounds.length-1)return {...r,j,offset,end,at:index-offset};
+  offset=end
+ }
+}
+function marked(id){
+ if(key==='c')return id==='DF';
+ if(level===1||key==='o'||segment().name==='金柱小鱼')return pair.includes(id);
+ if(key==='p')return id==='UR';
+ return id.includes('U')&&id.length===(segment().name==='车灯换角'||segment().name==='角对中心'?3:2)
+}
+function color(q){
+ const id=q.id;
+ if(!focusMode||id.length===1||marked(id))return colors[q.f];
+ if(key==='c')return cross.includes(id)?colors[q.f]:'#c6d1d3';
+ if(!id.includes('U'))return colors[q.f];
+ if(level===1||key==='stairs'||segment().name==='爬楼梯')return '#c6d1d3';
+ if(q.f==='U'||key==='p'&&['UF','UL'].includes(id))return colors[q.f];
+ return '#c6d1d3'
+}
+const cameras=[[.61,.55], [.61,-.73],[-2.53,.57],[0,1.54]];
+function draw(s,m=null,f=0){
+ const [yaw,pitch]=cameras[view],cam=v=>rot(rot(v,1,-yaw),0,pitch),project=v=>[cam(v)[0]*62,-cam(v)[1]*62];
+ const op=m&&turn(m),parts=[];
+ for(let id of ids){
+  let stickers=s.filter(q=>q.id===id),p=stickers[0].p,active=op&&dot(p,op.v)==1;
+  const spin=v=>active?rot(v,op.i,op.t*f):v;
+  let html='';
+  for(let [face,n] of Object.entries(vec)){
+   if(cam(spin(n))[2]<.0001)continue;
+   let ax=n.findIndex(Boolean),u=[0,0,0],v=[0,0,0];u[(ax+1)%3]=1;v[(ax+2)%3]=1;
+   let center=add(p,mul(n,.499)),xy=(a,b)=>project(spin(add(center,add(mul(u,a),mul(v,b))))).join(',');
+   const poly=r=>'M'+[xy(-r,-r),xy(r,-r),xy(r,r),xy(-r,r)].join('L')+'Z';
+   html+='<path d="'+poly(.5)+'" fill="#162d39" stroke="#162d39" stroke-width="1"/>';
+   let q=stickers.find(x=>dot(x.n,n)==1);
+   if(q){
+    html+='<path d="'+poly(.426)+'" fill="'+color(q)+'" stroke="'+color(q)+'" stroke-linejoin="round" stroke-width="2.6"/>';
+    if(marked(id)){
+     if(pair.includes(id)&&(level!==1||key==='f'&&index>=3))html+='<path d="'+poly(.385)+'" stroke="#955805" stroke-width="7" fill="none"/><path d="'+poly(.385)+'" stroke="#ffdc62" stroke-width="4.8" fill="none"/>';
+     let [x,y]=project(spin(center));html+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="#142e3b" stroke="white" stroke-width="3"/>'
+    }
+   }
+  }
+  parts.push({z:cam(spin(p))[2]+(active?10*Math.sign(cam(op.v)[2]):0),html})
+ }
+ $('cube').innerHTML='<ellipse cx="0" cy="161" rx="118" ry="13" fill="#1b5049" opacity=".10"/>'+parts.sort((a,b)=>a.z-b.z).map(x=>x.html).join('')
+}
+const labels={U:'上',R:'右',F:'前',L:'左',B:'后',D:'下'};
+function locationOf(s,id){
+ const [x,y,z]=s.find(q=>q.id===id).p;
+ return (x<0?'左':x>0?'右':'')+(z<0?'后':z>0?'前':'')+(y>0?'上':y<0?'下':'中')
+}
+function status(s,r){
+ const a=score(s),fishMode=r.name==='金柱小鱼',stage=r.name==='爬楼梯';
+ let name=key==='c'?'白橙棱':level===1?'角 + 棱':fishMode?'追金柱':stage?'四黄棱':key==='p'?'黄蓝棱':r.name==='三棱轮换'?'顶棱':'顶角';
+ $('track').innerHTML='<i class="pin"></i>'+name;
+ let detail;
+ if(level===1){
+  let v=add(s.find(q=>q.id==='RF').p,mul(s.find(q=>q.id==='DRF').p,-1));
+  detail='角在'+locationOf(s,'DRF')+' · 棱在'+locationOf(s,'RF')+' · '+(dot(v,v)===1?'相邻':'分开')
+ }else if(fishMode)detail='金柱角在'+locationOf(s,'DRF')+' · '+(r.at===0||index===moves.length?(a[2]-5)+' 个黄角朝上':'金柱移动中');
+ else if(stage)detail='黄棱 '+crossUp(s).length+'/4 · '+(r.at===0||index===moves.length?({'':'点',FR:'拐角',BL:'拐角',BR:'拐角',FL:'拐角',BF:'一字',LR:'一字',BFLR:'十字'})[crossUp(s)]||'待摆位':'爬楼中')+(focusMode?' · 黄朝上含灰角':'');
+ else if(key==='c'||key==='p')detail=(key==='c'?'白橙棱':'黄蓝棱')+'在'+locationOf(s,key==='c'?'DF':'UR')+' · '+(key==='c'?'橙朝'+labels[pos(s,'DF')[1]]:'蓝朝'+labels[pos(s,'UR')[1]]);
+ else detail=r.name+' · '+(a[0]===4&&a[1]===4?'底两层完整':'暂借底层');
+ $('radar').innerHTML='<span>'+detail+'</span>';
+ let hot=level===4?(fishMode?2:stage?2:3):level;
+ $('meter').innerHTML=a.map((n,i)=>'<div class="'+(i===hot?'now':'')+'">'+names[i]+'<strong>'+n+'/'+[4,4,9,8][i]+'</strong></div>').join('')
+}
+function stop(){
+ clearTimeout(timer);cancelAnimationFrame(frame);playing=false;frame=0;until=0
+}
+function pick(k,newSeed=true){
+ stop();key=k;level=groups.findIndex(x=>x.includes(k));answer=-1;index=view=0;
+ if(k==='mix'&&newSeed){do{seed=crypto.getRandomValues(new Uint32Array(1))[0];labSeed=randomBoard(seed)}while(score(labSeed)[3]===8)}
+ ;[s0,rounds]=prepare(k,labSeed);moves=rounds.flatMap(r=>r.moves);
+ let a=lessons[k];
+ $('nav').innerHTML=groups.map((_,i)=>'<button data-level="'+i+'" aria-pressed="'+(i===level)+'" class="'+(i===level?'active':'')+'"><b>0'+(i+1)+'</b>'+navNames[i]+'<span>'+codes[i]+'</span></button>').join('');
+ $('tabs').innerHTML=groups[level].length===1?'':groups[level].map(x=>'<button data-tab="'+x+'" aria-pressed="'+(k===x)+'" class="'+(k===x?'active':'')+'">'+lessons[x][0]+'</button>').join('');
+ $('topic').textContent=codes[level]+'  /  '+a[0];$('title').textContent=a[1];$('why').textContent=a[2];$('question').textContent=a[3];
+ $('answers').innerHTML=a.slice(4,6).map((x,i)=>'<button data-choice="'+i+'">'+x+'</button>').join('');
+ $('feedback').textContent='猜一次，转一组，再看数字怎么变。';
+ const [n,m]=impact(s0,moves);$('diff').textContent='整局惊动 '+n+' 块 · 净变 '+m+' 块';
+ const rest=k==='c'?plans.slice(1).flat():level===1?plans.slice(2).flat():k==='o'||k==='lights'?ua:[];
+ $('setup').textContent=(level===1?plans[1]:moves).concat(rest).reverse().map(inv).join(' ');
+ $('help').open=false;render()
+}
+function cue(r,end){
+ if(cues[key])return cues[key][index];
+ if(end)return {stairs:'十字齐了！只换摆法，同一招爬了三级。',lights:'四角对齐，还有三条棱要换。接下来试三棱轮换。',zero:'两遍小鱼，黄面全亮。每遍结束，四对搭档都在家。',two:'三遍小鱼，全黄！每次先摆好左前角，底两层也回来了。',mix:'整颗复原！再点「随机顶层」，看下一局该先用哪招。'}[key];
+ if(!r.at)return (index?'地基已恢复。':'')+r.why;
+ if(r.at===r.align)return '摆位完成。现在做「'+r.name+'」。';
+ let j=r.at-r.align;
+ if(r.name==='金柱小鱼')return cues.o[j];
+ if(r.name==='爬楼梯')return ['','前墙打开，暂借一条白臂。','提起右层。','顶层让位，准备把右层关回去。','右层归位，顶层反转。','关上前墙，看看多了哪条黄臂。'][j];
+ if(r.name==='三棱轮换'&&j===ua.length)return '别忘了最后一步，把顶层转回原方向。';
+ return r.name==='车灯换角'?'盯住带点的角。整组结束时，再检查四面的车灯。':'盯住顶棱，等整组做完再查侧面是否同色。'
+}
+function render(){if($('fLaunch'))$('fLaunch').hidden=level!==1;
+ const s=state(),r=segment(),end=index===moves.length,m=moves[index];
+ draw(s);status(s,r);
+ $('view').textContent=['前右','看底','背左','俯看'][view]+' ↻';
+ $('focus').textContent=focusMode?'聚焦 → 全彩':'全彩 → 聚焦';$('focus').className=focusMode?'on':'';$('focus').setAttribute('aria-pressed',focusMode);
+ $('progress').textContent=(focusMode&&level<2?'含灰块 · ':'')+(rounds.length>1?'组 '+(r.j+1)+'/'+rounds.length+' · ':'')+'步 '+index+'/'+moves.length;
+ $('motion').textContent=end?'本局结束 ✓':m+' · '+(m[0]==='U'?'顶':labels[m[0]])+'层'+(m[1]==='2'?'半圈':m[1]?'逆时针':'顺时针');
+ $('cue').textContent=cue(r,end);
+ $('prev').disabled=!index;$('play').textContent=playing?'暂停':'▶ 连播';
+ $('chunk').textContent=key==='stairs'?'爬一级':level===4&&key!=='mix'?'打小鱼':'走一组';
+ $('chunk').disabled=playing;
+ $('next').textContent=end?({c:'装一对',f:'追金柱',ride:'再转 U',cut:'加回 U2',o:'换座位',stairs:'看小鱼',lights:'换三棱',p:'去实战',zero:'双头灯',two:'随机局',mix:'换一局'})[key]:'转 '+m;
+ $('section').textContent=r.name+(rounds.length>1?' · '+(r.j+1)+'/'+rounds.length:'');
+ $('trail').innerHTML=r.moves.map((x,i)=>'<button data-step="'+(i+r.offset+1)+'" class="'+(i===r.at-1?'current':i<r.at?'past':'')+((i<r.align||r.name==='三棱轮换'&&r.align&&i===r.moves.length-1)?' aligned':'')+'">'+x+'</button>').join('');
+ $('guide').textContent=({c:'两色都对，才是白十字的一条臂。',f:'藏角 → 单独跑位 → 合体 → 整对入槽。',ride:'同层一起转，间距锁死。切换到「藏块合体」比较。',cut:'R 和 R′ 抵消。加回 U2，看看谁换了位置。',o:'拔柱 R U R′ → 多推 U → 捞回 R U2 R′。',p:'看首尾，分清谁被借用、谁真的换位。',stairs:'开前墙 F → R U R′ U′ → 关前墙 F′。',zero:'数黄角 → 摆左前 → 打小鱼 → 重新数。',two:'数黄角 → 摆左前 → 打小鱼 → 重新数。',mix:'虚线框先摆位。每走一组，都要验收底两层。'})[key]||r.why;
+ $('flip').textContent=end?'看起点':'看终点';report()
+}
+function step(d){
+ const s=state(),m=d>0?moves[index]:inv(moves[index-1]),t0=performance.now();
+ const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:(m[1]==='2'?540:360)*(playing&&until?0.79:1);
+ function tick(t){
+  const f=Math.min(1,Math.max(0,(t-t0)/duration));
+  if(f<1){draw(s,m,f*f*(3-2*f));frame=requestAnimationFrame(tick);return}
+  index+=d;frame=0;if(index===moves.length||until===index)stop();
+  render();if(playing)timer=setTimeout(()=>step(1),until?95:segment().at===0?1550:830)
+ }
+ frame=requestAnimationFrame(tick)
+}
+function jump(i){stop();index=i;render()}
+function play(group){
+ if(playing){jump(index);return}
+ stop();if(index===moves.length){report('retry');index=0;}
+ until=group?segment().end:0;playing=true;render();step(1)
+}
+$('nav').onclick=e=>{let b=e.target.closest('button');if(b)pick(groups[b.dataset.level][0])};
+$('tabs').onclick=e=>{let b=e.target.closest('button');if(b)pick(b.dataset.tab)};
+$('answers').onclick=e=>{
+ let b=e.target.closest('button');if(!b)return;
+ answer=Number(b.dataset.choice);report('predict');const ok=answer===lessons[key][6];
+ Array.from($('answers').children).forEach((x,i)=>x.className=answer===i?ok?'yes':'no':'');
+ $('feedback').textContent=(ok?'猜对了！':'再想想。')+lessons[key][7]
+};
+$('trail').onclick=e=>{let b=e.target.closest('button');if(b){jump(+b.dataset.step);if(innerWidth<=900)$('nav').scrollIntoView()}};
+$('play').onclick=()=>play(false);$('chunk').onclick=()=>play(true);
+$('next').onclick=()=>{
+ if(frame&&!playing)return;stop();
+ if(index<moves.length)step(1);
+ else if(key==='ride'){index=0;step(1)}
+ else pick(({c:'f',f:'o',cut:'f',o:'p',stairs:'o',lights:'p',p:'zero',zero:'two',two:'mix',mix:'mix'})[key])
+};
+$('prev').onclick=()=>{if(frame&&!playing)return;stop();if(index)step(-1)};
+$('reset').onclick=()=>{report('retry');pick(key,false)};
+$('view').onclick=()=>{view=(view+1)%4;jump(index)};
+$('focus').onclick=()=>{focusMode=!focusMode;jump(index)};
+$('flip').onclick=()=>{jump(index===moves.length?0:moves.length);if(innerWidth<=900)$('nav').scrollIntoView()};
+$('card').onclick=()=>{jump(index);report('hint');$('pocket').showModal()};
+$('close').onclick=()=>$('pocket').close();
+
+ function restore(x){
+  quiet=true
+  seed=x.seed
+  if(x.k==='mix')labSeed=randomBoard(x.seed)
+  focusMode=x.focus;pick(x.k,false);index=x.i;view=x.view
+  if(x.answer>=0)$('answers').children[x.answer].click()
+  render();last=JSON.stringify(snapshot());quiet=false
+ }
+ restore(initial)
+ const style=document.createElement('style')
+ style.textContent='main{padding-top:5px}main>h1,main>.intro{display:none}.nav{margin-top:7px}.nav button,.controls button,#tabs button,.tools button,.answers button,#trail button,#card,#flip,#ask,#close{min-height:44px}#tabs button,.tools button{font-size:14px}#trail button{min-width:44px}summary{padding:11px 0}#ask{display:block;width:100%;margin:9px 0 0;background:#ffe6c7;color:#723d14;border-color:#ffbf83}.stage{isolation:isolate}@media(max-width:600px){main{padding-top:0}#cube{height:clamp(185px,29dvh,272px)}.controls{gap:4px}.controls button{padding:6px 4px}small,.nav b{font-size:12px}.nav button,#tabs button,.tools button,.controls button,#card,#track{font-size:14px}#tabs{flex-wrap:wrap}header{font-size:14px}}@media(max-height:520px) and (min-width:540px){main{max-width:none}.nav{margin:4px 0}.nav button{flex-direction:row;padding:4px}.board{grid-template-columns:1fr}.board>.panel:first-child{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}.stage{grid-row:1/3}.player{display:flex;flex-direction:column}.controls{order:-1;margin:0 0 6px}#cube{height:clamp(130px,calc(100dvh - 215px),260px)}}'
+ root.append(style)
+ const flag=document.createElement('button')
+ flag.id='ask';flag.textContent='？  这一步没懂 · 记下来'
+ flag.onclick=()=>{jump(index);ask(snapshot())}
+ root.querySelector('.controls').after(flag)
+ $('help').ontoggle=()=>{if($('help').open)report('hint')}
+ return {snapshot,restore,stop}
+}
+
+const cameras=[[.61,.55], [.61,-.73],[-2.53,.57],[0,1.54],[-.65,.53],[2.48,.53]];
+function pairDraw(s,view,color,marked,m=null,f=0){
+ const [yaw,pitch]=cameras[view],cam=v=>rot(rot(v,1,-yaw),0,pitch),project=v=>[cam(v)[0]*62,-cam(v)[1]*62];
+ const op=m&&turn(m),parts=[];
+ for(let id of ids){
+  let stickers=s.filter(q=>q.id===id),p=stickers[0].p,active=op&&dot(p,op.v)==1;
+  const spin=v=>active?rot(v,op.i,op.t*f):v;
+  let html='';
+  for(let [face,n] of Object.entries(vec)){
+   if(cam(spin(n))[2]<.0001)continue;
+   let ax=n.findIndex(Boolean),u=[0,0,0],v=[0,0,0];u[(ax+1)%3]=1;v[(ax+2)%3]=1;
+   let center=add(p,mul(n,.499)),xy=(a,b)=>project(spin(add(center,add(mul(u,a),mul(v,b))))).join(',');
+   const poly=r=>'M'+[xy(-r,-r),xy(r,-r),xy(r,r),xy(-r,r)].join('L')+'Z';
+   html+='<path d="'+poly(.5)+'" fill="#162d39" stroke="#162d39" stroke-width="1"/>';
+   let q=stickers.find(x=>dot(x.n,n)==1);
+   if(q){
+    html+='<path data-tile="'+q.id+q.f+'" d="'+poly(.426)+'" fill="'+color(q)+'" stroke="'+color(q)+'" stroke-linejoin="round" stroke-width="2.6"/>';
+    if(marked(id)){
+     if(true)html+='<path d="'+poly(.385)+'" stroke="#955805" stroke-width="7" fill="none"/><path d="'+poly(.385)+'" stroke="#ffdc62" stroke-width="4.8" fill="none"/>';
+     let [x,y]=project(spin(center));html+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="#142e3b" stroke="white" stroke-width="3"/>'
+    }
+   }
+  }
+  parts.push({z:cam(spin(p))[2]+(active?10*Math.sign(cam(op.v)[2]):0),html})
+ }
+ return '<ellipse cx="0" cy="161" rx="118" ry="13" fill="#1b5049" opacity=".10"/>'+parts.sort((a,b)=>a.z-b.z).map(x=>x.html).join('')
+}
+
+const pairCss="[hidden]{display:none!important}\n#practice,#practical .go,#fLaunch .go{background:#09695d;color:#fff;border-color:#09695d}\n#practical .aim{font-size:13px;font-weight:700;color:#345453}\n#practice{margin-left:auto}\n#fLaunch{display:flex;gap:8px;margin:0 0 10px}\n#fLaunch button{flex:1}\n#practice,#fLaunch button{min-height:44px}\n#practical{width:min(1080px,97%);margin:auto;padding:8px 0 48px;font-size:15px}\n#practical small,#practical .tiny{color:#4b6869;font-size:13px;font-weight:500;line-height:1.55;letter-spacing:0}\n#practical h2{font-size:clamp(19px,2vw,26px);line-height:1.34;margin:6px 0}\n#practical p{margin:6px 0}\n#practical .bar,#practical .guideLine{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0}\n#practical .bar b{font-size:18px}\n#practical .rack{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:9px 0}\n#practical button{min-height:44px;padding:7px 12px;gap:5px}\n#practical .sel{color:#fff;background:#16483f;border-color:#16483f}\n#practical .wide{width:100%;margin-top:10px}\n#practical .way,#practical .four,#practical .two,#practical .ctrl,#practical .cams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}\n#practical .two{grid-template-columns:1fr 1fr}\n#practical .way{background:#e3e9e1;padding:4px;border-radius:16px;margin:7px 0 12px}\n#practical .way button:not(.sel){background:none;border:0}\n#practical .ctrl{grid-template-columns:.8fr 1.05fr 1.4fr}\n#practical .ctrl button{min-height:51px;font-size:16px}\n#practical .cams{grid-template-columns:repeat(6,minmax(0,1fr));width:100%;gap:4px}\n#practical .cams button{font-size:14px;padding:4px}\n#practical .grip{font-size:14px;font-weight:700;gap:5px;justify-content:center;margin:3px 0 9px}\n#practical .grip button{padding:5px 8px}\n#practical .workspace{display:grid;grid-template-columns:1.08fr 1fr;gap:18px;align-items:start}\n#practical .workspace>*{min-width:0}\n#practical .glass,#practical .sheet,#practical .sceneBox{padding:20px;border:1px solid #dae2db;background:#fffef8;border-radius:22px}\n#practical .glass{padding:16px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#fffef7,#e0f0e7 76%);overflow:hidden}\n#practical .sceneBox{position:sticky;top:calc(var(--bar,0px) + 8px);padding:14px}\n#practical .sceneBox .glass{padding:6px 10px 0;margin-top:7px}\n#practical .real{height:clamp(220px,35dvh,357px);max-width:100%;margin:auto;touch-action:manipulation}\n#practical .sceneBox .real{height:clamp(200px,30dvh,305px)}\n#practical .diagram{width:100%;height:auto;max-width:310px;margin:auto;touch-action:manipulation}\n#practical [data-pick],#practical [data-tile]{cursor:pointer}\n#practical .swatch{display:inline-block;vertical-align:middle;width:18px;height:18px;border-radius:5px;border:1.5px solid #1a363d66;margin-right:2px}\n#practical details{margin:8px 0;background:#f3f5ee;border-radius:13px;padding:0 13px}\n#practical details>:last-child:not(summary){margin-bottom:11px}\n#practical summary{font-size:14px;line-height:1.6;font-weight:700;cursor:pointer;padding:11px 0}\n#practical select{font:inherit;min-height:44px;padding:7px;background:white;border:1px solid #bad0ca;border-radius:9px}\n#practical .found,#practical .warn{padding:8px 12px;border-radius:12px;background:#e4f4df;color:#255849;font-size:14px}\n#practical .warn,#practical .orange{color:#824113;background:#ffebd0;border-color:#edbd8a}\n#practical .strip{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:6px;align-items:center;margin:7px 0}\n#practical .strip button{min-height:54px}\n#practical .strip .infer{border:2px dashed #89aba4}\n#practical .strip span{font-weight:bold;font-size:14px}\n#practical .collection{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;margin-top:12px}\n#practical .case{padding:12px 6px;text-align:center;align-items:start}\n#practical .case div{width:100%}\n#practical .case span{font-size:13px;display:block;color:#465e5e}\n#practical .case .diagram{max-width:146px;margin:7px auto}\n#practical .cueBox{margin:9px 0;font-size:15px}\n#practical .cueBox b{color:#08695c;font-size:18px}\n#practical .cueBox p{line-height:1.5;margin:3px 0}\n#practical .comparePair{display:grid;grid-template-columns:36% 1fr;gap:13px;align-items:center;margin:10px 0;font-size:14px}\n#practical .full{padding:11px 15px;color:#ddfc98;background:#153f3a;border-radius:12px;font:bold 18px/1.6 Consolas,monospace;word-spacing:.12em}\n#practical .chunk{padding:10px 12px;border-left:4px solid #c8d6cf;margin:12px 0;font-size:14px}\n#practical .chunk span{color:#46615b}\n#practical .hot{background:#f0f9da;border-color:#417850}\n#practical .notation{gap:5px}\n#practical .notation button{font:700 17px monospace;min-width:44px;padding:5px 8px}\n#practical .past{background:#e3ebdb;color:#647b6a}\n#practical .filters{gap:5px;position:sticky;top:var(--bar,0px);z-index:2;background:#f5f4ec;padding:6px 0;margin:3px 0}\n#practical .assist button{flex:1}\n/* The six-face workbench uses the same palette and player as the atlas. */\n#practical .bar{min-height:52px}\n#practical .bar .launchTools{background:#e2f3e6;color:#125344;border-color:#b9d5c7}\n#practical .mapHero{display:flex;align-items:center;justify-content:space-between;isolation:isolate;position:relative;padding:24px clamp(18px,4vw,46px);background:radial-gradient(ellipse at 86% 28%,#337766,#113f38 72%);border-radius:26px;color:#fff;overflow:hidden;margin:8px auto 14px}\n#practical .mapHero .real{width:34%;height:190px;margin:0;filter:drop-shadow(3px 8px 9px #10292055)}\n#practical .mapHero small{font-weight:700;color:#d4f69b;letter-spacing:.08em}\n#practical .mapHero h2{font-size:clamp(24px,3vw,35px);letter-spacing:-.04em}\n#practical .mapHero p{color:#d7ebdf;margin:0 0 18px}\n#practical .limeStart{background:#dff890;color:#163b34;padding:10px 20px;border:0;font-size:16px}\n#practical .layout,#practical .shortcuts{background:#fffef9;border:1px solid #dae2d9;padding:2px 16px}\n#practical .layout summary{font-size:15px}\n#practical .pickTitle{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 0 10px}\n#practical .pickTitle b{font-size:21px}\n#practical .pickTitle span,#practical .footnote{color:#4a6263;font-size:13px}\n#practical .moduleGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}\n#practical .moduleCard{border:1px solid #d9e1d6;background:#fffef8;border-radius:20px;padding:6px 10px 10px}\n#practical .moduleFace{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;background:transparent;border:0;text-align:left;padding:7px}\n#practical .moduleFace b{display:block;font-size:21px;font-weight:800}\n#practical .moduleFace small{font-weight:800;letter-spacing:.04em;color:#1a705d}\n#practical .moduleFace .real{height:116px;margin:0 auto 6px}\n#practical .moduleFace span:last-child{color:#4b6662;font-weight:500;font-size:14px}\n#practical .moduleCard>div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #dae6de;padding:4px 0 0;margin-top:4px}\n#practical .moduleCard>div button{background:transparent;border:0;color:#067565;font-size:14px;padding:4px 6px}\n#practical .moduleCard>div button:first-child{color:#4b6869}\n#practical .lessonSample .real{height:148px}\n#practical .footnote{margin:14px 0}\n#practical .mapDesk{display:grid;grid-template-columns:1.18fr 1fr;gap:18px;margin-top:8px;align-items:start}\n#practical .paintSide,#practical .checkSide{min-width:0;background:#fffef9;border:1px solid #d7e2d9;border-radius:22px;padding:clamp(10px,1.8vw,22px)}\n#practical .faceList{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}\n#practical .faceList button{display:flex;flex-direction:column;gap:4px;padding:7px 1px;font-size:14px}\n#practical .faceMini,#practical .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#19343b;border-radius:16px;padding:6px;gap:4px}\n#practical .faceMini{gap:1px;padding:2px;width:36px;border-radius:5px}\n#practical .faceMini i{aspect-ratio:1;border-radius:1px}\n#practical .faceList .sel .faceMini{outline:1px solid white}\n#practical .faceHint{font-size:16px;text-align:center;font-weight:700;margin:18px auto}\n#practical .pad{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:16px;max-width:500px;margin:auto}\n#practical .tiles .square{border:0;min-height:0;padding:0;border-radius:10px;aspect-ratio:1;font-size:18px;line-height:1}\n#practical .tiles .fixed{opacity:1;font-size:13px}\n#practical .incorrect{outline:3px solid #b43818;outline-offset:-3px}\n#practical .palette{display:grid;grid-template-columns:1fr 1fr;gap:7px}\n#practical .palette button{flex-direction:column;gap:2px;font-size:14px;padding:6px;line-height:1.4}\n#practical .palette i{width:100%;height:clamp(22px,3.6vh,38px);border-radius:6px;border:1px solid #153b3544}\n#practical .brushBox{text-align:center}\n#practical .brushBox .tiny{display:block;margin-top:6px;font-size:12px}\n#practical .editTools{justify-content:center;margin:16px auto 12px}\n#practical .meterLine{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:700}\n#practical progress{min-width:0;accent-color:#168266;height:12px;flex:1}\n#practical .mapPreview{background:radial-gradient(ellipse at 50% 35%,#fcffe8,#dfede8);padding:10px;border-radius:16px;margin-top:12px}\n#practical .mapPreview .real{display:block;height:clamp(176px,27dvh,268px)}\n#practical .mapPreview .rack{justify-content:center;margin-bottom:2px}\n#practical .coach{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 12px;border-radius:13px;background:#e7f5d6;padding:9px 12px;margin-top:9px;color:#174239}\n#practical .coach span{font-size:14px}\n#practical .match{padding:12px 16px}\n#practical .match h2{font-size:21px}\n#practical .match button{flex:1}\n#practical .warn button{margin:4px}\n#practical .trueMap{font-weight:700;color:#0e6656}\n#practical .trueMap+.aim{display:inline}\n#practical .previewTurn{color:#125c54;background:#edf6f2;border-color:#c1dfd6}\n#practical .coach b,#practical .coach span{overflow-wrap:anywhere}\n/* 平板：只调整排列，字号和点击区不变。 */\n@media(max-width:920px){\n #practical .moduleGrid{grid-template-columns:repeat(2,minmax(0,1fr))}\n #practical .moduleFace{position:relative}\n #practical .moduleFace .real{position:absolute;right:6px;top:3px;height:66px;width:34%}\n #practical .moduleFace span:last-child{margin-top:12px}\n}\n@media(max-width:780px){\n #practical .workspace{display:block}\n #practical .sceneBox{position:static;margin-bottom:12px}\n #practical .workspace>.glass{margin-bottom:12px}\n #practical .mapDesk{gap:12px}\n}\n/* 手机：收紧留白。正文和按钮不小于 14px，辅助文字不小于 12px。 */\n@media(max-width:600px){\n #practical{padding:0 0 36px;font-size:14px}\n #practical .sheet,#practical .sceneBox,#practical .glass{padding:11px;border-radius:17px;margin:6px 0}\n #practical .glass{padding:6px 10px}\n #practical .real,#practical .sceneBox .real{height:clamp(156px,24dvh,234px)}\n #practical .glass>.diagram{width:min(245px,66vw)}\n #practical .collection{grid-template-columns:1fr 1fr;gap:7px}\n #practical .rack{gap:5px;margin:6px 0}\n #practical .way{margin:3px 0}\n #practical button,#practical .ctrl button{font-size:14px;padding:6px;line-height:1.35}\n #practical .ctrl button{font-size:15px;min-height:49px}\n #practical .cams button{padding:4px 1px}\n #practical .swatch{width:15px;height:15px}\n #practical .strip button{padding:4px 1px}\n #practical .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}\n #practical .filters button{flex:none;padding:7px 11px}\n #practical .cueBox{font-size:14px}\n #practical .mapDesk{display:block;margin-top:4px}\n #practical .paintSide,#practical .checkSide{padding:10px;border-radius:16px;margin-bottom:7px}\n #practical .mapHero{padding:18px;margin:4px 0 8px;border-radius:18px}\n #practical .mapHero .real{position:absolute;right:5px;bottom:12px;height:116px;width:30%;z-index:-1}\n #practical .mapHero h2{font-size:21px}\n #practical .mapHero p{font-size:14px;max-width:66%;margin-bottom:10px}\n #practical .limeStart{padding:8px 13px}\n #practical .moduleGrid{gap:7px}\n #practical .moduleCard{padding:5px 6px 2px;border-radius:15px}\n #practical .moduleFace{padding:6px}\n #practical .moduleFace small{font-size:12px}\n #practical .moduleFace b{font-size:17px}\n #practical .moduleFace .real{height:52px;right:2px}\n #practical .moduleFace span:last-child{font-size:13px;margin-top:9px}\n #practical .moduleCard>div button{font-size:14px;padding:5px 2px}\n #practical .pickTitle{margin:12px auto 6px}\n #practical .pickTitle b{font-size:18px;flex:none}\n #practical .faceHint{font-size:14px;margin:11px auto}\n #practical .faceList{gap:4px}\n #practical .faceList button{font-size:14px;padding:5px 0}\n #practical .faceMini{width:32px}\n #practical .pad{gap:10px;max-width:420px;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}\n #practical .tiles{padding:4px;gap:3px;border-radius:12px}\n #practical .tiles .square{font-size:15px;border-radius:8px}\n #practical .tiles .fixed{font-size:13px}\n #practical .palette{gap:5px}\n #practical .palette button{font-size:14px;padding:4px}\n #practical .palette i{height:24px}\n #practical .editTools{margin:9px 0 5px}\n #practical .editTools button{flex:auto;padding:6px 3px}\n #practical .coach{padding:6px 9px}\n #practical .bar b{font-size:16px}\n main header{gap:4px;flex-wrap:wrap}main header button{font-size:14px;padding:6px 9px}\n}\n@media(max-width:380px){\n #practical .moduleFace .real{height:43px}\n #practical .mapHero h2{font-size:18px}\n #practical .pickTitle{display:block}\n #practical .pickTitle span{display:block}\n #practical .faceMini{width:28px}\n #practical .palette i{height:18px}\n}\n/* 矮屏手机：操作键提到说明前面，和魔方同屏。 */\n@media(max-width:600px) and (max-height:700px){\n #practical .drive{display:flex;flex-direction:column}\n #practical .drive .ctrl{order:-1}\n}\n/* 手机横屏：左边看魔方，右边操作，不用来回滚动。 */\n@media(max-height:520px) and (min-width:540px){\n #practical{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-top:4px}\n #practical>*{flex:0 0 100%;min-width:0;margin-top:0;margin-bottom:0}\n #practical>.bar{flex:1 1 230px;min-height:44px;padding:0}\n #practical>.way{flex:1 1 270px;padding:0}\n #practical .bar button,#practical .way button{padding:4px 8px;font-size:14px}\n #practical .workspace:has(.drive){display:block}\n #practical .sceneBox{position:static;display:grid;grid-template-columns:1fr 1.1fr;grid-template-rows:auto 1fr;gap:0 14px;padding:8px 10px;margin:0 0 10px}\n #practical .sceneBox .glass{grid-row:1/3;grid-column:1;margin:0;align-self:start}\n #practical .sceneBox .guideLine{grid-column:2;grid-row:1}\n #practical .drive{grid-column:2;display:flex;flex-direction:column}\n #practical .drive .ctrl{order:-1;margin:4px 0}\n #practical .sceneBox .real{height:clamp(110px,calc(100dvh - 215px),250px)}\n}\n"
+// Diagrams use the same coordinate system as the sticker engine. Outer tabs show
+// the hidden side stickers, ordered as seen looking straight down at the top.
+const slate='#c3d4d6'
+export function diagram(stage,k,n=F2.homeGrip,edit=false){
+ const {paint}=F2
+ let svg='',size=stage==='F'?7:5
+ function tile(x,y,c,tag='',label=''){
+  const pick=tag?' data-pick="'+tag+'"':''
+  svg+='<g'+pick+'><rect x="'+(x*30+1)+'" y="'+(y*30+1)+'" width="28" height="28" rx="5" fill="'+(c?paint(n,c):slate)+'" stroke="'+(c?'#28454d':'#afc3c6')+'" stroke-width="1.35"/>'
+  if(label)svg+='<text x="'+(x*30+15)+'" y="'+(y*30+20)+'" text-anchor="middle" font-size="14" font-weight="bold" fill="'+(c&&'BR'.includes(F2.palettes[n]['FRBL'.indexOf(c)]??' ')?'white':'#102b31')+'">'+label+'</text>'
+  svg+='</g>'
+ }
+ const tab={B:(x,z)=>[x+2,0],F:(x,z)=>[x+2,4],L:(x,z)=>[0,z+2],R:(x,z)=>[4,z+2]}
+ if(stage==='F'){
+  const parts=F2.both(k).map((s,i)=>[s,i?'RF':'DRF'])
+  for(const q of home){
+   const [x,y,z]=q.p,f=q.f
+   const part=parts.find(([p])=>CF.same(p,q.id))
+   const c=part?part[1][part[0].indexOf(f)]:q.id.length===1?f:null
+   if(f==='U')tile(x+2,z+2,c,'',q.id==='U'?'顶':'')
+   if(f==='F')tile(x+2,5-y,c,'',q.id==='F'?'前':'')
+   if(f==='R')tile(5-z,5-y,c,'',q.id==='R'?'右':'')
+   if(y===1&&'BL'.includes(f))tile(...tab[f](x,z),c)
+   if(f==='D'&&z===1)tile(x+2,7,c)
+  }
+ }else{
+  const o=stage==='O'
+  tile(2,2,'U','','顶')
+  for(const [i,slot] of CF.cells.entries()){
+   const [x,,z]=[...slot].map(f=>vec[f]).reduce(add)
+   for(const [j,f] of [...slot].entries()){
+    let c=o?(+k[i]===j?'U':null):!j?'U':CF.side(+k[i]+j-1)
+    tile(...(j?tab[f](x,z):[x+2,z+2]),c,edit?'yellow:'+i+':'+j:'',edit&&k[i]==='?'&&!j?'?':'')
+   }
+  }
+  for(const [x,y,v] of [[0,0,'后'],[4,4,'前'],[0,4,'左'],[4,0,'右']])svg+='<text x="'+(x*30+15)+'" y="'+(y*30+19)+'" text-anchor="middle" font-size="10" fill="#45646c">'+v+'</text>'
+ }
+ return '<svg class="diagram" viewBox="-2 -2 '+(size*30+4)+' '+(stage==='F'?244:154)+'" xmlns="http://www.w3.org/2000/svg">'+svg+'</svg>'
+}
+export function crossPic(s,view=0){
+ return '<svg class="cube" viewBox="-175 -170 350 350" xmlns="http://www.w3.org/2000/svg">'+pairDraw(s,view,q=>q.id.length===1||cross.includes(q.id)?F2.paint(F2.homeGrip,q.f):slate,id=>cross.includes(id))+'</svg>'
+}
+const stageNames={C:'白十字',F:'装一对',O:'翻黄面',P:'换位置'}
+const symbols='黄顶白底。正对要转的那一面看，单字母顺时针 90°，′ 逆时针 90°，2 转半圈。U 顶，D 底，R 右，L 左，F 前，B 后。U 会让前排去左侧。换视角只动眼睛，公式的前方不变。'
+const viewNames=['前右','看底','后左','俯看','前左','后右']
+const btn2=(id,label,cl='',off=false)=>'<button data-do="'+id+'" class="'+cl+'" '+(off?'disabled':'')+'>'+label+'</button>'
+const group2=(v,cl='')=>'<div class="rack '+cl+'">'+v+'</div>'
+const boardSvg=body=>'<svg class="real" viewBox="-177 -165 354 338" role="img" aria-label="魔方实操视图">'+body+'</svg>'
+export function mount(root,initial,save,ask){
+ const $=id=>root.getElementById(id)
+ const F=F2,C=CF,B=btn2,G=group2
+ let active=null,mode='',stage='C',n=F.homeGrip,view=0,sel=[],pick='',choices=[],filter='',which=0,history=[],alert='',slow=true,live=false,frame,timer,auto=false,until=0,more=false
+ const base=mountBase(root,C.stageOf(initial.k)?{k:'f',i:0,seed:0,focus:true,answer:-1,view:0}:initial,save,ask)
+ const main=root.querySelector('main'),panel=document.createElement('div'),css=document.createElement('style')
+ panel.id='practical';panel.hidden=true;css.textContent=pairCss
+ root.append(panel,css)
+ const entry=document.createElement('div')
+ entry.id='fLaunch';entry.hidden=!groups[1].includes(base.snapshot().k)
+ entry.innerHTML=B('pickF','我手上这一对','go')+B('bookF','41 种图鉴 ↗')
+ $('tabs').after(entry)
+ const door=document.createElement('button');door.id='practice';door.textContent='真魔方实操'
+ $('card').before(door)
+ door.onclick=tools
+ entry.onclick=e=>{const a=e.target.closest('button')?.dataset.do;if(a){stage='F';a==='pickF'?start('F'):book('F')}}
+ const name=f=>F.name(n,f)
+ const swatch=f=>'<i class="swatch" style="background:'+F.paint(n,f)+'"></i>'
+ const sticker=f=>swatch(f)+name(f)
+ const legacyGrip=()=>('FRBLFRBL'.includes(F.palettes[n]))
+ const resetGrip=()=>B('standard','换成橙前、蓝右重新选','wide')
+ const grip=()=>G('顶 '+sticker('U')+'　前 '+sticker('F')+'　右 '+sticker('R')+(mode==='grip'?'':B('grip','改拿法')),'grip')
+ const camera=()=>G(viewNames.map((v,i)=>B('eye:'+i,v,(mode==='run'?active.view:view)===i?'sel':'')).join(''),'cams')
+ const M=cubeMap
+ let painted=null,work=null,prior='',changed=false
+ function head(){
+  const menu=mode==='tools',map=mode==='map'
+  const left=menu||mode==='run'?B('back','‹ 分步课'):B('tools','‹ 练习台')
+  const right=active&&mode!=='run'?B('resume','继续跟转'):B('how','转法 ?')
+  return '<div class="bar">'+left+(menu?'<b>魔方练习台</b>':map?'<b>照着实物涂色</b>':B('tools','涂色 / 选模块','launchTools'))+right+'</div>'+
+   (menu||map||mode==='how'?'':G([...'CFOP'].map(t=>B('start:'+t,stageNames[t],stage===t?'sel':'')).join(''),'way'))
+ }
+ const top=()=>{if(root.host.isConnected)window.scrollTo(0,0)}
+ function stop(){
+  base.stop();cancelAnimationFrame(frame);clearTimeout(timer);frame=timer=until=0;auto=live=false
+  if(mode==='run'&&active)show()
+ }
+ function render(next=mode,up=false){
+  mode=next;main.hidden=true;panel.hidden=false;root.host.toggleAttribute('data-choosing',mode!=='run')
+  show();if(up)top()
+ }
+ function show(){
+  const body={tools:menu,map:editor,grip:hold,book:atlas,input:input,how:how,run:player}
+  panel.innerHTML=head()+(legacyGrip()&&!['grip','tools','map'].includes(mode)?'<div class="warn">当前保留了原配色。若右面与实物相反，请先核对中心。'+resetGrip()+'</div>':'')+body[mode]()
+ }
+ function start(t){
+  stop();stage=t;view=0;sel=[];pick='';choices=[];history=[];alert='';filter='';which=0
+  render('grip',true)
+ }
+ function book(t){
+  stop();stage=t;filter='';render('book',true)
+ }
+ function resume(x){
+  stage=C.decode(x).stage;n=C.decode(x).n;active={...x}
+  render('run',true)
+ }
+ function restore(x){
+  stop();painted=null
+  if(C.stageOf(x.k))return resume(x)
+  active=null;mode='';main.hidden=false;panel.hidden=true;root.host.removeAttribute('data-choosing')
+  base.restore(x)
+ }
+ function begin(id,easy=false,full=null){
+  painted=full
+  const x=C.encode(stage,n,id,easy)
+  if(painted)x.focus=false
+  resume(x);save('move',x)
+ }
+ function tools(){
+  stop();alert='';render('tools',true)
+ }
+ const examples=[
+  ['对中心 · 白棱在顶层',["U'",'F2']],
+  ['转到下面 · 白棱在中层',['F']],
+  ['腾位置 · 两侧一起动',['R','U','F2']],
+  ['找四条白边',['L','F','U2','R',"B'"]]
+ ]
+ const modules=[
+  ['C','白十字','找四条有白色的边','4 个示范'],
+  ['F','装一对','拼好底下两层','41 种图形'],
+  ['O','翻黄面','让顶面九格都变黄','57 种图形'],
+  ['P','换位置','顶面全黄，再对齐四边','21 种图形']
+ ]
+ function goal(t){
+  const keep=q=>q.id.length===1||(t==='C'?cross.includes(q.id):t==='F'?q.p[1]<1:t==='O'?q.f==='U':true)
+  return boardSvg(pairDraw(home,t==='C'?1:0,q=>keep(q)?F.paint(n,q.f):slate,()=>false))
+ }
+ function centerControls(){
+  return '<details class="layout"><summary>对一下中心　'+sticker('U')+'顶　'+sticker('F')+'前　'+sticker('R')+'右</summary>'+
+   '<p>黄中心在上，白中心在底。把整颗魔方转到合适的方向。</p>'+
+   G([0,1,2,3].map(i=>B('rotateGrip:'+i,sticker(C.side(i))+'前 '+sticker(C.side(i+1))+'右',!i?'sel':'')).join(''),'two')+
+   '<p class="tiny">顺序不同？选实物的中心色，原先占用的颜色会互换。</p>'+
+   G([...'FRBL'].map(f=>'<label>'+F.cn[f]+' <select data-face="'+f+'" aria-label="'+F.cn[f]+'中心色">'+[...'FRBL'].map(h=>'<option value="'+h+'" '+(name(f)===F.hue[h]?'selected':'')+'>'+F.hue[h]+'</option>').join('')+'</select></label>').join(''))+
+   (n!==F.homeGrip?B('defaultGrip','恢复橙前、蓝右'):'')+'</details>'
+ }
+ function menu(){
+  const count=work?48-work.a.filter(x=>x==='?').length:0
+  const demo=seq(home,['R','U2',"F'",'L'])
+  const banner='<div class="mapHero"><div><small>3 × 3　/　实物跟转</small><h2>我的魔方到哪一步了？</h2><p>照着六面涂颜色，自动找到下一步。</p>'+B('map',count?'接着涂色 · '+count+' / 48 →':'涂出我的魔方 →','limeStart')+'</div>'+boardSvg(pairDraw(demo,0,q=>F.paint(n,q.f),()=>false))+'</div>'
+  return banner+centerControls()+'<div class="pickTitle"><b>只练一关</b><span>点图选关键块，或按类型找示范</span></div><div class="moduleGrid">'+modules.map(([t,title,txt,num],i)=>
+   '<article class="moduleCard">'+B('quick:'+t,'<span><small>0'+(i+1)+'　'+['Cross','F2L','OLL','PLL'][i]+'</small><b>'+title+'</b></span>'+goal(t)+'<span>'+txt+'</span>','moduleFace')+
+   '<div>'+B('start:'+t,'选拿法')+B('atlas:'+t,num+' ›')+'</div></article>').join('')+'</div>'+
+   '<p class="tiny footnote">想先看讲解，点「分步课」。六面涂色只留在这次打开的页面，关掉或回首页就会清除。</p>'
+ }
+ function crossAtlas(){
+  return grip()+'<div class="guideLine"><b>白十字 / 示范</b>'+B('input','选我的白棱 →','go')+'</div><p class="tiny">看白色在顶层、中层还是底层。点图跟着转，示范局面与手里的魔方可能不同。</p><div class="collection">'+examples.map(([title,ms],i)=>
+   B('sample:'+i,'<div><b>'+title+'</b>'+boardSvg(pairDraw(undo(home,ms),0,q=>q.id.length===1||cross.includes(q.id)?F.paint(n,q.f):slate,id=>cross.includes(id)))+'<span>看分步示范 →</span></div>','case lessonSample')).join('')+'</div>'
+ }
+ function openMap(state){
+  stop()
+  if(state||!work||work.a.every((v,i)=>i%9===4||v==='?')){
+   work={a:state?M.read(state):M.blank(),n,face:0,brush:'F',history:[],view:0,predicted:!!state}
+  }
+  n=work.n;changed=false;render('map',true)
+ }
+ function checkMap(){
+  const {a,predicted}=work,r=M.check(a)
+  if(r.msg){
+   const other=r.bad.find(j=>Math.floor(j/9)!==work.face)
+   return '<div role="status" class="warn">'+(r.excess?name(r.excess)+'色 · ':'')+r.msg+(other!=null?B('mapDo:face:'+Math.floor(other/9),'查看'+F.cn[M.faces[Math.floor(other/9)]]+'面'):'')+'</div>'
+  }
+  if(r.left)return '<p class="tiny">还有 '+r.left+' 格。'+(work.face>=4?'确认哪一边靠上，再涂角和边。':'把整颗魔方转向自己，黄中心保持在上。')+'</p>'
+  const opts=M.options(r.state,n),t=opts[0]?.stage
+  const check=predicted?'这是按刚才动作推算的颜色。请先和实物比一比，哪里不同就点哪里改。':'请核对实物。'
+  if(!t)return '<div class="found"><b>图上六面各自同色</b><p>'+check+'实物也一样吗？</p>'+B('tools','回练习台')+'</div>'
+  const list=opts.map((o,j)=>{
+   const desc=t==='F'?F.name(o.n,'F')+'前 · '+F.name(o.n,'R')+'右':stageNames[t]
+   return B('mapDo:use:'+j,desc+' →',j?'':'go')
+  }).join('')
+  return '<div class="found match"><small>颜色校验通过　/　'+t+'</small><h2>下一步 · '+stageNames[t]+'</h2><p>'+check+(t==='F'?'从下面选一对，整颗换拿法，黄中心保持在上。':'跟着动画一次转一层。')+'</p>'+G(list,opts.length>1?'two':'')+'</div>'
+ }
+ function editor(){
+  const {face,a,brush,history,view}=work,f=M.faces[face],r=M.check(a)
+  const color=v=>v==='?'?'#e1e8e3':F.paint(n,v)
+  const ink=v=>v!=='?'&&['蓝','红'].includes(name(v))?'#fff':'#152f39'
+  const faceButtons=[...M.faces].map((v,i)=>{
+   const cells=a.slice(i*9,i*9+9)
+   return B('mapDo:face:'+i,'<span class="faceMini">'+cells.map(c=>'<i style="background:'+color(c)+'"></i>').join('')+'</span><span>'+F.cn[v]+(cells.includes('?')?'':' ✓')+'</span>',(face===i?'sel ':'')+(r.bad.some(j=>Math.floor(j/9)===i)?'incorrect':''))
+  }).join('')
+  const paintGrid=a.slice(face*9,face*9+9).map((v,i)=>{
+   const j=face*9+i
+   return '<button class="square '+(r.bad.includes(j)?'incorrect ':'')+(i===4?'fixed':'')+'" data-do="mapDo:tile:'+i+'" aria-label="'+F.cn[f]+'面第'+(i+1)+'格 '+(v==='?'?'空':name(v))+'" style="background:'+color(v)+';color:'+ink(v)+'" '+(i===4?'disabled':'')+'>'+(i===4?name(f)+'中心':v==='?'?'+':name(v))+'</button>'
+  }).join('')
+  const palette=[...'UDFRBL'].map(v=>B('mapDo:brush:'+v,'<i style="background:'+color(v)+'"></i><span>'+name(v)+' '+(9-r.count[v])+'</span>',brush===v?'sel':'')).join('')
+  const faceTip='<div class="faceHint">'+sticker(f)+'中心对着你　↑ 上边靠'+sticker(M.axes[f][1])+'色中心</div>'
+  const toolbar=G(B('mapDo:undo','撤销','',!history.length)+B('mapDo:brush:?','擦除',brush==='?'?'sel':'')+B('mapDo:spin','转图 90°')+B('mapDo:fill','空格填'+name(f),'',!a.slice(face*9,face*9+9).includes('?')),'editTools')
+  const next=[1,2,3,4,5,6].map(j=>(face+j)%6).find(j=>a.slice(j*9,j*9+9).includes('?'))
+  const missing=[...M.faces].filter(v=>r.count[v]<9)
+  const nav=next==null?'':!r.msg&&missing.length===1?B('mapDo:finish','剩下填'+name(missing[0]),'go'):
+    next===face?'<small>这面还有空格</small>':B('mapDo:face:'+next,'下一面 · '+F.cn[M.faces[next]]+' →','go')
+  const preview=boardSvg(pairDraw(home,view,q=>color(a[M.index(q.p,q.f)]),()=>false))
+  const quick='<details class="shortcuts"><summary>已经拼好一部分？快捷填色</summary><p>按实物选。只补空格，原来涂的颜色会保留。</p>'+G(B('mapDo:preset:C','白十字已好')+B('mapDo:preset:F','底两层已好')+B('mapDo:preset:O','底两层和黄面已好'))+'</details>'
+  return '<div class="mapDesk"><div class="paintSide"><div class="faceList">'+faceButtons+'</div>'+faceTip+
+   '<div class="pad"><div class="tiles">'+paintGrid+'</div><div class="brushBox"><div class="palette">'+palette+'</div><span class="tiny">数字是剩余格数</span></div></div>'+
+   toolbar+'<div class="meterLine"><span>已涂 '+(48-r.left)+' / 48</span><progress max="48" value="'+(48-r.left)+'"></progress>'+nav+'</div></div>'+
+   '<div class="checkSide">'+checkMap()+quick+
+   '<div class="mapPreview">'+preview+G([0,2,1].map(i=>B('mapDo:view:'+i,viewNames[i],view===i?'sel':'')).join(''))+'</div>'+
+   '<div class="guideLine"><span class="tiny">涂色只在本页保留</span>'+B('mapDo:reset',changed?'再点确认清空':'重新涂色')+'</div></div></div>'
+ }
+ function mapAction(op,k){
+  if(mode!=='map')return
+  const w=work,j=Number(k),base=w.face*9,face=M.faces[w.face],i=base+j
+  if(op==='reset'&&!changed){changed=true;return show()}
+  changed=false
+  if(op==='use'){
+   const state=M.check(w.a).state
+   if(!state)return
+   const o=M.options(state,n)[j]
+   if(!o)return
+   n=o.n;stage=o.stage
+   return begin(o.id,false,o.s)
+  }
+  if(op==='brush')w.brush=k
+  else if(op==='face'){w.face=j;w.brush=M.faces[j]}
+  else if(op==='view')w.view=j
+  else if(op==='undo'){
+   const old=w.history.pop()
+   if(old)Object.assign(w,old)
+  }else if(op==='reset'){
+   work=null;return openMap()
+  }else{
+   const a=w.a.slice()
+   if(op==='tile'&&j!==4)a[i]=w.brush
+   if(op==='finish'){
+    const r=M.check(a),missing=[...M.faces].filter(v=>r.count[v]<9)
+    if(!r.msg&&missing.length===1)for(let t=0;t<a.length;t++)if(a[t]==='?')a[t]=missing[0]
+   }
+   if(op==='fill')for(let t=base;t<base+9;t++){if(a[t]==='?')a[t]=face}
+   if(op==='spin')[6,3,0,7,4,1,8,5,2].forEach((u,v)=>a[base+v]=w.a[base+u])
+   if(op==='preset')for(const q of home){
+    const t=M.index(q.p,q.f)
+    if(a[t]==='?'&&(k==='C'?cross.includes(q.id):q.p[1]<1||k==='O'&&q.f==='U'))a[t]=q.f
+   }
+   if(a.join('')!==w.a.join('')){
+    w.history.push({a:w.a,face:w.face,brush:w.brush})
+    if(w.history.length>80)w.history.shift()
+    w.a=a
+   }
+  }
+  show()
+ }
+ function how(){
+  return '<div class="sheet"><h2>手先别转，找准前面</h2><p>'+symbols+'</p><p>右面 R 让靠你的右列往上走，R′ 往下走。看后面或底面时，在脑中正对那一面，别换前中心。每次转整整一层，没有夹层或双层动作。</p><p>要换目标槽时，双手连同整颗魔方一起转，黄中心一直在上。灰色块和未录入的颜色是示意。进度只在这个页面里，关闭就会重置。</p>'+B('return','我知道了','go')+'</div>'
+ }
+ function hold(){
+  const hint={C:'只找四条带白色的棱。棱有两个颜色，在每条边的正中。',F:'先验白十字和四个中心。找一颗带白的角，用它另外两色找相邻中心，把这个槽整体转到右前。',O:'先验底下两层。看顶面，还要看四周最上排的黄贴。',P:'先验底两层，顶面全部是黄。按正脸看每一排，不翻转顶层。'}[stage]
+  const pairs=[0,1,2,3].map(i=>B('yaw:'+i,sticker(C.side(i))+'前　'+sticker(C.side(i+1))+'右',!i?'sel':'')).join('')
+  return '<div class="workspace"><div class="glass">'+boardSvg(pairDraw(home,0,q=>q.id.length===1?F.paint(n,q.f):stage==='C'?slate:cross.includes(q.id)?F.paint(n,q.f):slate,()=>false))+'<strong>黄在上　·　白在底</strong>'+grip()+'</div><div class="sheet"><small>'+stage+'　/　'+stageNames[stage]+'</small><h2>'+(stage==='F'?'选这一对的两个中心':'哪个中心正对你？')+'</h2><p>'+hint+'</p>'+G(pairs,'two')+(n!==F.homeGrip?resetGrip():'')+(stage==='F'?'<details><summary>白朝上，旁边的棱配不配？</summary><p>如果白角正面是蓝色，先看第三色。橙绿棱没有蓝，不能配。找和角上两种侧色完全相同的棱，再找这两个中心。看清之前不用猜编号。</p></details>':'')+'<details><summary>中心配色不同？自定四侧</summary><p>黄顶白底，前、右、后、左依次为橙、蓝、红、绿。若你的中心不同，按实物选，改一色会交换两格。</p>'+G([...'FRBL'].map(f=>'<label>'+F.cn[f]+' <select data-face="'+f+'">'+[...'FRBL'].map(h=>'<option value="'+h+'" '+(name(f)===F.hue[h]?'selected':'')+'>'+F.hue[h]+'</option>').join('')+'</select></label>').join(''))+'</details>'+B('input','开始点选 · '+stageNames[stage]+' →','go wide')+(stage==='C'?'':B('book','看 '+({F:41,O:57,P:21})[stage]+' 种图鉴','wide'))+'<p class="tiny">U 转顶层，整颗转动只用来换拿法。点「转法」看顺逆。这里不保存进度。未点选的贴纸是示意。</p></div></div>'
+ }
+ function atlas(){
+  if(stage==='C')return crossAtlas()
+  const f=stage==='F',list=f?F.standards:C.atlas[stage].slice(1).concat(C.atlas[stage][0])
+  const tag=k=>f?F.groups[F.family(k)]:C.group(stage,k)
+  const sets=[...new Set(list.map(tag))]
+  const tabs=G(['',...sets,...(f?['已成对','邻接错连','分离']:[])].map(g=>B('filter:'+g,g||'全部',g===filter?'sel':'')).join(''),'filters')
+  const intro=f?'把角摆到右前上方，若角已在底就把顶棱摆前上。看顶、前、右和外沿，最下小条是底贴。编号为本图鉴自编。':stage==='O'?'从上往下看，图下方是前面。数黄臂，再比较四角侧面的黄贴。':'从顶上看，四条色带绕着顶面。车灯指同一排左右两角同色；整排同色还要对中心。'
+  const cards=list.filter(k=>!filter||tag(k)===filter||f&&F.relation(k)===filter&&F.family(k)<3).map(k=>{
+   const d=f?F.describe(k,n):null
+   const label=f?F.code(k):C.by[stage].get(k).id
+   const sub=f?d.corner+'<br>'+d.edge:stage==='O'?'黄角朝上 × '+[0,2,4,6].filter(i=>k[i]==='0').length:C.sideRows(k).map(x=>new Set(x).size===1?'整排':x[0]===x[2]?'灯':'·').join(' ')
+   return B('case:'+k,'<div><b>'+stage+' '+label+'　'+tag(k)+'</b>'+diagram(stage,k,n)+'<span>'+sub+'</span>'+(f&&F.family(k)<3?'<em>'+F.relation(k)+'</em>':'')+'</div>','case')
+  }).join('')
+  return grip()+'<div class="guideLine"><b>'+stageNames[stage]+' / 图鉴</b>'+B('input','按手里的找 →','go')+'</div><p class="tiny">'+intro+'</p>'+tabs+'<div class="collection">'+cards+'</div>'
+ }
+ function resetInput(){
+  sel=[];pick='';which=0;view=0;history=[];choices=[];alert=''
+  if(stage==='O')sel=Array(8).fill('?')
+  if(stage==='P')sel=Array(12).fill('?')
+  render('input',true)
+ }
+ const look=(slot,homeId)=>CF.same(slot,homeId)
+ const isC=()=>stage==='C'
+ const chosen=()=>isC()?sel.map((s,i)=>[s,'D'+C.side(i)]):sel.map((s,i)=>[s,i?'RF':'DRF'])
+ function locations(){
+  if(isC())return C.edgeSlots
+  return sel.length?C.edgeSlots.slice(0,8):['URF','URB','ULB','ULF','DRF','DRB','DLB','DLF']
+ }
+ const posLabel=p=>F.place(p)
+ function pickColor(q){
+  if(q.id.length===1)return F.paint(n,q.f)
+  const part=chosen().find(([s])=>look(s,q.id))
+  if(part)return F.paint(n,part[1][part[0].indexOf(q.f)])
+  if(!isC()&&cross.includes(q.id))return F.paint(n,q.f)
+  if(sel.length===(isC()?4:2))return slate
+  if(pick)return look(q.id,pick)?'#ffd985':slate
+  return locations().some(x=>look(q.id,x))?'#69d9bc':slate
+ }
+ function pickCF(){
+  const count=isC()?4:2,ok=sel.length===count,edge=!isC()&&sel.length===1
+  const t=isC()?'白'+name(C.side(sel.length)):edge?name('F')+name('R'):'白'+name('F')+name('R')
+  const tip=isC()?'每个白棱只选一次。下层的白贴可能朝侧，看底确认。':edge?'只找这两色，顺序不限。顶层没有？沿四个中心之间的中层缝找，背后也要看。':'先看角上的三色。白朝上也要看两侧，旁边那条棱不一定配它。'
+  let controls=''
+  if(!ok&&pick){
+   controls='<p>点金色块上<b>'+(edge?name('F'):'白')+'贴</b>所在的面。下方色块指中心。</p>'+G([...pick].map(f=>B('dir:'+f,F.cn[f]+'面 '+sticker(f),'go')).join(''))
+  }else if(!ok){
+   const items=locations()
+   controls='<p class="tiny">点图中的青色块，或按位置选。</p>'+[0,4,8].filter(i=>i<items.length).map(i=>G(items.slice(i,i+4).map(x=>B('pos:'+x,posLabel(x),'',sel.some(y=>look(x,y)))).join(''),'four')).join('')
+  }
+  const found=chosen().map(([k,id])=>'<p class="found">✓ '+[...id].map(name).join('')+' · '+posLabel(k)+'　'+[...k].map((f,i)=>name(id[i])+'朝'+F.cn[f]).join('　')+'</p>').join('')
+  const match=ok&&!isC()?F.route(F.keys.indexOf(sel.join(''))):null
+  const readyInfo=ok?(isC()?'四条白棱都选好了。按图核对位置和朝向。':(F.bad(match.input).length?'取出、预摆后会变成 ':'')+'F '+match.id+' · '+F.groups[match.group]+' · '+F.relation(match.normal)+'。'+F.describe(match.normal,n).compare):tip
+  return '<div class="workspace"><div class="glass">'+boardSvg(pairDraw(home,view,pickColor,()=>false))+camera()+'<span class="tiny">换视角只动眼睛，正前仍是'+name('F')+'中心</span></div><div class="sheet"><h2>'+(ok?'核对手里的颜色':(sel.length+1)+' / '+count+'　'+t+(edge||isC()?'棱':'角')+(pick?' · '+posLabel(pick):'在哪？'))+'</h2><p>'+readyInfo+'</p>'+controls+found+G((sel.length||pick?B('undo','退一步'):'')+(ok?B('solve','看解法 →','go'):'')+(!isC()?B('book','查图鉴'):''))+'</div></div>'
+ }
+ const colourRows=k=>C.sideRows(k).join('')
+ function matches(){
+  const o=stage==='O'
+  return (o?C.olist:C.plist).filter(k=>{
+   const v=o?k:colourRows(k)
+   return sel.every((x,i)=>x==='?'||x===v[i])
+  })
+ }
+ function pickTop(){
+  const o=stage==='O',fits=matches(),only=fits.length===1?fits[0]:null,exact=only&&(o?only:colourRows(only))
+  let draw='',actions=''
+  if(o){
+   draw=diagram('O',only||sel.join(''),n,true)
+   actions='<p>顶面朝自己看，图下方是前面。点每一块的黄贴，黄在侧面就点外沿那格。点另一面可以改。</p>'+G(B('up','剩下的都朝上')+B('clear','清空'))
+  }else{
+   draw=[0,1,2,3].map(i=>'<div class="strip"><span>'+sticker(C.side(i))+' '+F.cn[C.side(i)]+'</span>'+[0,1,2].map(j=>{
+    const ix=i*3+j,f=exact?.[ix]||sel[ix]
+    return B('cell:'+ix,f==='?'?'？':sticker(f),(which===ix?'sel ':'')+(sel[ix]==='?'&&only?'infer':''))
+   }).join('')+'</div>').join('')
+   actions='<p>黄顶不变，依次正对前、右、后、左中心，从左到右读最上面三格。保持各层不动。两角同色叫车灯。</p><b>填 '+F.cn[C.side(Math.floor(which/3))]+'排 · '+'左中右'[which%3]+'格</b>'+G([...'FRBL'].map(f=>B('paint:'+f,sticker(f))).join(''),'four')
+  }
+  const status=only?'只剩一种 · '+C.clue(stage,only,n)+' 系统已补全，请对着实物核对后再继续。':fits.length?'还有 '+fits.length+' 种可能。':'这组贴纸互相矛盾。检查前后方向、黄面和下面两层。'
+  return '<div class="workspace"><div class="glass">'+draw+'<p class="tiny">'+(o?'外圈是侧贴 · 黄中心固定':'浅框为推算 · 只转眼睛，不转顶层')+'</p></div><div class="sheet"><h2>'+(o?'黄贴朝哪面？':'四排是什么颜色？')+'</h2>'+actions+'<p class="'+(!fits.length?'warn':'found')+'">'+status+'</p>'+G(B('undo','退一步','',!history.length)+B('book','图鉴')+B('solve','核对好了 →','go',!only))+'</div></div>'
+ }
+ function input(){
+  return grip()+(alert?'<p class="warn">'+alert+'</p>':'')+('CF'.includes(stage)?pickCF():pickTop())
+ }
+
+ function marked(id){return stage==='C'?cross.includes(id):stage==='F'?pair.includes(id):stage==='P'&&id.includes('U')&&id.length>1}
+ function tileColor(q){
+  if(!active.focus||q.id.length===1||marked(q.id))return F.paint(n,q.f)
+  if(stage==='F'&&cross.includes(q.id))return F.paint(n,q.f)
+  if(stage==='O'&&(q.f==='U'||!q.id.includes('U')))return F.paint(n,q.f)
+  if(stage==='P')return F.paint(n,q.f)
+  return slate
+ }
+ const currentState=()=>painted?seq(painted,C.plan(active).moves.slice(0,active.i)):undo(home,C.plan(active).moves.slice(active.i))
+ function spinView(m=null,t=0){return pairDraw(currentState(),active.view,tileColor,marked,m,t)}
+ function nextTodo(){
+  if(painted){
+   const more=M.options(currentState(),n).length
+   return '<div class="found"><b>'+(more?'这组转完了，对一下实物':'图上六面已对齐，请检查实物')+'</b><p>黄在上，'+name('F')+'在前。每一面都一样吗？不一样可以改色。</p>'+B('fromHere',more?'核对六面，找下一步 →':'查看六面 / 改色','go')+'</div>'
+  }
+  if(stage==='P')return '<p>顶面全黄，四条顶排都对上中心了吗？六面各自同色就完成了。</p>'+B('start:C','再练一局')
+  const text={C:'核对白十字和四侧中心。下一关重新看手里的角、棱。',F:'白角朝下、两侧颜色对齐。看看另外三槽，没好就重新选下一对。',O:'检查黄面九格和底两层。重新看手里的四条顶排，别照抄示意图。'}[stage]
+  return '<p>'+text+'</p>'+G((stage==='F'?B('nextF','找下一对','go'):'')+B('start:'+(stage==='C'?'F':stage==='F'?'O':'P'),stage==='C'?'去装一对 →':stage==='F'?'四对齐了 → 翻黄':'接着换位置 →','go'))
+ }
+ function coach(m,state,phase){
+  if(!m)return ''
+  const [face,turn]=m
+  const [strip,cw,ccw]={
+   R:['前面右列','往上','往下'],L:['前面左列','往下','往上'],U:['前面顶排','往左','往右'],
+   D:['前面底排','往右','往左'],F:['前面顶排','往右','往左'],B:['背面顶排','往右','往左']
+  }[face]
+  const how=turn==='2'?'整层转半圈':(face==='B'?'正对背面看，':'')+strip+(turn?ccw:cw)
+  const target=stage==='F'||phase==='金柱小鱼'?pair:stage==='C'?cross:topIds
+  const moved=target.filter(id=>dot(state.find(q=>q.id===id).p,vec[face])===1)
+  const id=moved[0]||target[0],piece=(stage==='O'&&!painted&&id.includes('U')?'带黄的':[...id].map(name).join(''))+(id.length===3?'角':'棱')
+  const label=s=>posLabel(pos(s,id))
+  const what=moved.length?label(state)+' → '+label(move(state,m)):label(state)+'，这步留在原位'
+  return '<div class="coach"><b>'+sticker(face)+'中心这层 · '+how+'</b><span>盯住'+piece+'　'+what+'</span></div>'
+ }
+ function player(){
+  const x=active,r=C.plan(x),i=x.i,s=F.current(r,i),m=r.moves[i],last=r.steps.find(t=>t.to===i),end=!s
+  const easy=C.decode(x).easy,isTop='OP'.includes(stage)
+  const kind=stage==='F'?F.groups[r.group]:r.group
+  const d=stage==='F'?F.describe(r.normal,n):null
+  const normalText=d?d.corner+'，'+d.edge+'。'+d.compare+d.clue:isTop?C.clue(stage,r.normal,n):''
+  const tab=stage==='C'?'白十字':stage+' '+r.id+' · '+kind
+  const caption=end?'✓ 停下来核对':F.formula([m])+'　'+F.motion(m)
+  const hint=!s?'':i===s.from?s.why:i+1===s.to?'这转做完检查：'+s.result:stage==='F'?'转完看黑点。'+F.result(F.run(r.input,r.moves.slice(0,i+1))):'正对'+F.cn[m[0]]+'面看。先做完这组，再核对底层。'
+  const livePair=stage==='F'?F.run(r.input,r.moves.slice(0,i)):''
+  const lookFor=livePair?F.both(livePair).map((k,j)=>(j?'棱':'角')+posLabel(k)).join(' · '):''
+  const tracking='<div class="aim">黄顶 · '+name('F')+'前 · '+name('R')+'右　'+lookFor+'</div>'
+  const also=stage==='F'&&r.offset&&i<r.steps[r.offset].from?'对图后 → ':''
+  const controls=G(B('prev','← 退','',!i)+B('play',auto?'暂停':'▶ 本组','',end)+B('step',end?'重练':'转 '+F.formula([m])+' →','go'),'ctrl')+
+   G((end?'':B('preview','先看这一转','previewTurn'))+B('ask','？ 这步没懂','orange'),'assist')
+  // 少用的操作收在这里，展开状态跨步保留。
+  const extra='<details class="more" '+(more?'open':'')+'><summary>更多　速度、全彩、重来</summary>'+G(B('speed','速度 · '+(slow?'慢':'常速'))+B('focus',x.focus?'看全彩':'聚焦')+B('reset','重置')+(painted?B('fromHere','对实物改色'):B('again','重新选'))+(stage==='C'?'':B('book','查图鉴'))+(isTop?B('route',easy?'换一例一式':'换少公式分组'):''))+'</details>'
+  const trail=r.steps.map(t=>'<div class="chunk '+(s===t?'hot':'')+'"><b>'+t.kind+'</b>'+G(t.ms.map((z,j)=>B('jump:'+(t.from+j),F.formula([z]),t.from+j===i?'sel':t.from+j<i?'past':'')).join(''),'notation')+'<span>'+t.why+' '+t.result.replace('前色贴',name('F')+'贴')+'</span></div>').join('')
+  const example=stage==='C'?'<p>白棱要白贴到底，侧贴和自己的中心同色。路线按四条一起规划，已好的白臂可能临时移开。</p>':'<div class="comparePair"><div>'+diagram(stage,r.normal,n)+'</div><p><b>标准图 · '+tab+'</b><br>'+normalText+(stage==='P'?' 预摆后按相同色块的关系比，整组配色可能循环平移。':'')+'</p></div>'
+  const match=stage==='F'?'<p>起点 · '+F.describe(r.input,n).corner+'，'+F.describe(r.input,n).edge+'。'+(r.offset?'先按前 '+r.offset+' 组取出或对图，':'')+'两块都在顶层时，只比较这一对的两张顶贴。预摆为方便对图，可能紧接反向的 U。</p>':''
+  const actionline='<div class="guideLine"><b>'+also+tab+'</b><span>步 '+i+' / '+r.moves.length+'</span></div>'
+  const prompt=coach(m,currentState(),s?.kind)
+  const source=painted?'按本页六面涂色推演。刷新或换设备后只保留本关关键块。':'只核对本关目标，未输入的颜色是示意。'
+  return '<div class="workspace"><div class="sceneBox">'+actionline+'<div class="glass">'+(painted?'<small class="trueMap">六面推演 · </small>':'')+tracking+boardSvg(spinView())+camera()+'</div><div class="drive">'+prompt+'<div class="cueBox" aria-live="polite"><b>'+caption+'</b>　'+(s?.kind||'')+'<p>'+(last&&!end?'上组 ✓ '+last.result.replace('前色贴',name('F')+'贴')+' ':'')+hint.replace('前色贴',name('F')+'贴')+'</p></div>'+controls+(end?nextTodo():'')+extra+'</div></div><div class="sheet">'+grip()+'<p class="tiny">正对所转面看方向。黑点追踪目标。'+source+'每次连播只走一组。若转错，按逆序反向退回上组末尾，再按实物重选。</p>'+example+match+(isTop?'<p class="tiny">'+(easy?'用少量公式分阶段。切换路线会回到本例起点。':'一例一式 · 统一为六面单层动作。切换路线从头开始。')+'</p>':'')+'<h3>完整动作</h3><p class="full">'+(F.formula(r.moves)||'已到位，无需转动')+'</p><p class="tiny">点符号跳到该步之前。点重置仅重置屏幕。换路线时真魔方也要回到起点。</p>'+trail+'<details><summary>从复原态摆出练习局</summary><p>只用于空闲的复原魔方，保持当前配色。</p><p class="full">'+F.formula(F.reverse(r.moves))+'</p></details></div></div>'
+ }
+ function report(op='move'){save(op,{...active})}
+ function step(d,preview=false){
+  if(live)return
+  const r=C.plan(active),m=d>0?r.moves[active.i]:inv(r.moves[active.i-1])
+  if(!m)return
+  live=true
+  const el=panel.querySelector('.real'),start=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const duration=reduce?1:(slow?880:345)*(m[1]==='2'?1.38:1)
+  function tick(t){
+   const elapsed=Math.max(0,t-start),progress=elapsed/duration
+   if(preview&&elapsed>=duration*2+650){live=false;show();return}
+   const f=preview?Math.min(1,progress,2+(650-elapsed)/duration):Math.min(1,progress)
+   if(preview||f<1){el.innerHTML=spinView(m,f*f*(3-2*f));frame=requestAnimationFrame(tick);return}
+   live=false;active.i+=d;report()
+   if(active.i>=until)auto=false
+   show()
+   if(auto)timer=setTimeout(()=>step(1),slow?690:280)
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ function choose(p){
+  if(sel.length>=(isC()?4:2))return
+  const l=locations().find(x=>look(p,x))
+  if(!l||sel.some(y=>look(y,l))){alert='请点尚未选过的青色块。';show();return}
+  pick=l;show()
+ }
+ function orient(f){
+  if(!pick||!pick.includes(f))return
+  const key=(isC()?C.edges:sel.length?F.edges:F.corners).find(x=>look(x,pick)&&x[!isC()&&sel.length?1:0]===f)
+  sel.push(key);pick='';show()
+ }
+ function saveInput(){history.push([sel.slice(),which]);if(history.length>32)history.shift()}
+ function goByKey(k,easy=false){
+  const cases=stage==='F'?F.keys:stage==='O'?C.olist:C.plist
+  const id=cases.indexOf(k);if(id>=0)begin(id,easy)
+ }
+ panel.addEventListener('toggle',e=>{if(e.target.isConnected&&e.target.matches('.more'))more=e.target.open},true)
+ panel.onchange=e=>{
+  const f=e.target.dataset.face;if(!f)return
+  const list=[...F.palettes[n]],i='FRBL'.indexOf(f),j=list.indexOf(e.target.value)
+  ;[list[i],list[j]]=[list[j],list[i]];n=F.palettes.indexOf(list.join(''));show()
+  if(mode==='tools')panel.querySelector('.layout').open=true
+ }
+ panel.onclick=e=>{
+  const tile=e.target.closest('[data-tile]')?.dataset.tile
+  const cmd=e.target.closest('[data-do]')?.dataset.do||e.target.closest('[data-pick]')?.dataset.pick
+  alert=''
+  if(tile&&mode==='input'){
+   const p=tile.slice(0,-1)
+   if(pick&&look(p,pick))orient(tile.at(-1));else choose(p)
+   return
+  }
+  if(!cmd)return
+  const [a,b,c]=cmd.split(':')
+  if(a==='tools')return tools()
+  if(a==='map')return openMap()
+  if(a==='quick'){stop();stage=b;return resetInput()}
+  if(a==='atlas')return book(b)
+  if(a==='mapDo')return mapAction(b,c)
+  if(a==='fromHere')return openMap(currentState())
+  if(a==='sample'){stage='C';return begin(C.crossId(undo(home,examples[+b][1])))}
+  if(a==='rotateGrip'){const p=F.palettes[n];n=F.palettes.indexOf(p.slice(+b)+p.slice(0,+b));return show()}
+  if(a==='defaultGrip'){n=F.homeGrip;return show()}
+  if(a==='back'){
+   stop();restore(base.snapshot());top();return
+  }
+  if(a==='resume')return resume(active)
+  if(a==='start')return start(b)
+  if(a==='grip'||a==='nextF')return start(stage)
+  if(a==='standard'){start(stage);n=F.homeGrip;show();return}
+  if(a==='yaw'){const p=F.palettes[n];n=F.palettes.indexOf(p.slice(+b)+p.slice(0,+b));return show()}
+  if(a==='book')return book(stage)
+  if(a==='filter'){
+   const left=panel.querySelector('.filters').scrollLeft
+   filter=b;show()
+   const bar=panel.querySelector('.filters'),gap=panel.querySelector('.collection').getBoundingClientRect().top-bar.getBoundingClientRect().bottom
+   bar.scrollLeft=left
+   if(gap<0)window.scrollBy(0,gap)
+   return
+  }
+  if(a==='case')return goByKey(b)
+  if(a==='how'){stop();prior=mode==='how'?prior:mode;return render('how',true)}
+  if(a==='return')return render(prior,true)
+  if(a==='input'||a==='again'||a==='clear'){stop();return resetInput()}
+  if(a==='undo'){
+   if('CF'.includes(stage)){if(pick)pick='';else sel.pop()}
+   else if(history.length)[sel,which]=history.pop()
+   return show()
+  }
+  if(a==='pos')return choose(b)
+  if(a==='dir')return orient(b)
+  if(a==='yellow'){saveInput();sel[+b]=sel[+b]===c?'?':c;return show()}
+  if(a==='up'){saveInput();sel=sel.map(v=>v==='?'?'0':v);return show()}
+  if(a==='cell'){which=+b;return show()}
+  if(a==='paint'){
+   saveInput();sel[which]=b
+   const next=sel.indexOf('?',which+1)
+   which=next>=0?next:Math.max(0,sel.indexOf('?'))
+   return show()
+  }
+  if(a==='solve'){
+   if(isC())return begin(C.pack(sel.map(x=>C.edges.indexOf(x))))
+   return goByKey(stage==='F'?sel.join(''):matches()[0])
+  }
+  if(a==='eye'&&mode==='input'){view=+b;return show()}
+  if(mode!=='run')return
+  if(a==='preview'){
+   stop()
+   const button=panel.querySelector('[data-do="preview"]')
+   if(button)button.textContent='演示中 · 先别动手'
+   return step(1,true)
+  }
+  if(a==='play'){
+   if(auto||live)return stop()
+   auto=true;until=F.current(C.plan(active),active.i).to;show();step(1);return
+  }
+  if(a==='step'||a==='prev'){
+   if(live&&!auto)return
+   if(auto)stop()
+   if(a==='prev')return step(-1)
+   if(active.i<C.plan(active).moves.length)return step(1)
+  }
+  stop()
+  if(a==='ask')return ask({...active})
+  if(a==='speed'){slow=!slow;return show()}
+  if(a==='route'){const {id,easy}=C.decode(active);return begin(id,!easy,painted)}
+  if(a==='eye')active.view=+b
+  if(a==='focus')active.focus=!active.focus
+  if(a==='jump')active.i=+b
+  if(a==='step'||a==='reset'){report('retry');active.i=0}
+  report();show()
+  if(['step','reset','jump'].includes(a))top()
+ }
+ if(C.stageOf(initial.k))resume(initial)
+ return {restore,snapshot:()=>active?{...active}:base.snapshot(),stop,tools}
+}
+
+
+const shadow=document.getElementById('offline').attachShadow({mode:'open'})
+mount(shadow,{k:'c',i:0,focus:true,view:0,answer:-1,seed:0},()=>{},()=>{})
+const hide=document.createElement('style')
+hide.textContent='#ask,[data-do="ask"]{display:none!important}'
+shadow.append(hide)
+shadow.getElementById('practice').click()
+</script></html>
